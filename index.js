@@ -105,6 +105,12 @@ async function connect(number, session) {
 
       session.connected = true
       console.log('Connected:', number.slice(-4))
+      session.profileName = sock.user.name || null
+      try {
+        session.profilePic = await sock.profilePictureUrl(number + '@s.whatsapp.net', 'image')
+      } catch {
+        session.profilePic = null
+      }
       if (session.isNew) {
         session.isNew = false
         notifyOwner('✅ Aluth user kenek pair una: +' + number)
@@ -324,7 +330,12 @@ async function admin(form, res) {
   }
   json(res, 200, {
     max: MAX_USERS,
-    users: [...sessions].map(([number, s]) => ({ number, connected: !!s.connected }))
+    users: [...sessions].map(([number, s]) => ({
+      number,
+      connected: !!s.connected,
+      name: s.profileName || null,
+      photo: s.profilePic || null
+    }))
   })
 }
 
