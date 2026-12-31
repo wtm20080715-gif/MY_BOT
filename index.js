@@ -128,7 +128,7 @@ async function startBot() {
           const name = (own ? sock.user.name : msg.pushName) || 'User'
           const now = new Date()
           const caption = [
-            '╭───「 🤖 *MY BOT* 」',
+            '╭───「 🤖 *BLACKED V7* 」',
             '│ 👤 Nama: ' + name,
             '│ 📱 Number: ' + number,
             '│ 📅 Dawasa: ' + now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo' }),
