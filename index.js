@@ -28,7 +28,6 @@ if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
 }
 
 const sessions = new Map() // number -> session
-const LOG_LIMIT = 50
 const MAX_SECONDS = 600 // download karana video/gee eke uparima diga (10 min)
 const MAX_MB = 60 // uparima file size
 const MAX_DOWNLOADS = 2 // ekawara karana downloads gana
@@ -36,12 +35,6 @@ const YTDLP = process.env.YTDLP_PATH || 'yt-dlp'
 const execFileAsync = promisify(execFile)
 let downloads = 0
 
-function logMessage(session, from, text) {
-  if (!text) return
-  session.log ??= []
-  session.log.push({ from, text, time: Date.now() })
-  if (session.log.length > LOG_LIMIT) session.log.shift()
-}
 const dirOf = number => AUTH_DIR + '/' + number
 
 // ---------- Popup menu ----------
@@ -280,6 +273,30 @@ async function stickerReact(sock, chat, msg) {
   return sock.sendMessage(chat, { sticker }, { quoted: msg })
 }
 
+// ---------- Command reactions ----------
+const REACTIONS = {
+  '.menu': '📋',
+  '.ping': '🏓',
+  '.time': '🕒',
+  '.about': 'ℹ️',
+  '.pair': '🔗',
+  '.dl': '📥',
+  '.play': '🎵',
+  '.yt': '▶️',
+  '.ytdl': '▶️',
+  '.fb': '📘',
+  '.stop': '⛔',
+  '.users': '👥'
+}
+
+async function react(sock, chat, msg, emoji) {
+  try {
+    await sock.sendMessage(chat, { react: { text: emoji, key: msg.key } })
+  } catch (err) {
+    console.error('React error:', err.message)
+  }
+}
+
 // ---------- Commands ----------
 async function handle(number, sock, msg) {
   if (!msg.message) return
@@ -292,11 +309,15 @@ async function handle(number, sock, msg) {
   const text = raw.toLowerCase()
 
   const own = msg.key.fromMe
-  const session = sessions.get(number)
-  if (session && (msg.message.conversation || msg.message.extendedTextMessage?.text)) {
-    logMessage(session, own ? 'oyama' : (msg.pushName || 'kenek'), text || '(message)')
-  }
   const reply = t => sock.sendMessage(chat, { text: t }, { quoted: msg })
+
+  // Command ekata galapena reaction eka (.stop / .users ayithikaruta witharai)
+  const word = text.split(/\s+/)[0]
+  const allowed = word === '.stop' ? own : word === '.users' ? own && number === OWNER : true
+  const isDownload = word in PROMPT
+  if (Object.hasOwn(REACTIONS, word) && allowed && (isDownload || text === word)) {
+    await react(sock, chat, msg, REACTIONS[word])
+  }
 
   if (text === '.ping') return reply('pong 🏓')
   if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
@@ -334,10 +355,14 @@ async function handle(number, sock, msg) {
   if (command || raw.startsWith('.')) pending.delete(key)
 
   if (command) {
+    // Link/nama pasuwa ewwoth ekatath react karanawa
+    if (!download) await react(sock, chat, msg, REACTIONS[command])
     try {
       await downloadCommand(sock, chat, msg, command, query)
+      await react(sock, chat, msg, '✅')
     } catch (err) {
       console.error('Download error:', err.message)
+      await react(sock, chat, msg, '❌')
       await reply('❌ ' + err.message)
     }
     return
@@ -478,12 +503,6 @@ async function admin(form, res) {
   if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password waradiyi' })
   const remove = form.get('remove')
   if (remove && sessions.has(remove)) await removeSession(remove)
-  const view = form.get('view')
-  if (view) {
-    const session = sessions.get(view)
-    if (!session) return json(res, 404, { error: 'Number eka hoyaganna baha' })
-    return json(res, 200, { number: view, log: session.log || [] })
-  }
   json(res, 200, {
     max: MAX_USERS,
     users: [...sessions].map(([number, s]) => ({
