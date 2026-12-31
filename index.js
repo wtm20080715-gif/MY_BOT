@@ -15,6 +15,8 @@ const MAX_USERS = Number(process.env.MAX_USERS) || 3
 
 const toNumber = v => String(v || '').replace(/\D/g, '').replace(/^0(?=\d{9}$)/, '94')
 const OWNER = toNumber(process.env.OWNER_NUMBER)
+// Help eke pennana number eka (CONTACT_NUMBER nathnam OWNER_NUMBER)
+const CONTACT = toNumber(process.env.CONTACT_NUMBER) || OWNER
 
 if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
   console.error('ADMIN_PASSWORD (8+), INVITE_CODE (6+), OWNER_NUMBER set karanna.')
@@ -309,7 +311,7 @@ async function admin(form, res) {
 }
 
 const pages = {
-  '/': readFileSync(new URL('./index.html', import.meta.url)),
+  '/': readFileSync(new URL('./index.html', import.meta.url), 'utf8').replaceAll('{{CONTACT}}', CONTACT),
   '/admin': readFileSync(new URL('./admin.html', import.meta.url))
 }
 
