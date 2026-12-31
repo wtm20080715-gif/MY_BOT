@@ -56,9 +56,7 @@ async function startBot() {
     auth: state,
     logger: pino({ level: 'silent' }),
     browser: Browsers.macOS('Chrome'),
-    markOnlineOnConnect: false,
-     shouldSyncHistoryMessage: () => false
-    
+    markOnlineOnConnect: false
   })
 
   sock.ev.on('creds.update', saveCreds)
@@ -72,7 +70,10 @@ async function startBot() {
     if (connection === 'open') {
       readyToPair = false
       status = 'Connected ✅'
-     try {
+      console.log('Bot connected')
+
+      // Aluthen pair unama admin ta message ekak (eka parak vitharai)
+      try {
         const { writeFile } = await import('node:fs/promises')
         await writeFile(AUTH_DIR + '/notified', '1', { flag: 'wx' })
         const me = sock.user.id.split(':')[0].split('@')[0]
@@ -81,7 +82,7 @@ async function startBot() {
       } catch (err) {
         if (err.code !== 'EEXIST') console.error('Notify error:', err.message)
       }
-    
+    }
 
     if (connection === 'close') {
       readyToPair = false
