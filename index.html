@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY BOT Pairing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #07130f; color: #eafff5; min-height: 100vh; padding: 28px 16px; }
+  body::before { content: ""; position: fixed; inset: -20% -20% auto; height: 60vh; background: radial-gradient(closest-side, #12c98266, transparent); pointer-events: none; }
+  main { position: relative; max-width: 420px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 22px; }
+  h1 { font-size: 34px; letter-spacing: 2px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 14px; border-radius: 99px; background: #ffffff12; font-size: 14px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #f5b942; }
+  .dot.on { background: #2ee891; box-shadow: 0 0 10px #2ee891; }
+  .card { background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 22px; padding: 20px; margin-bottom: 14px; }
+  label { display: block; font-size: 13px; color: #9fc4b4; margin: 4px 0 6px; }
+  input { width: 100%; padding: 15px; margin-bottom: 12px; border-radius: 14px; border: 1px solid #ffffff24; background: #00000040; color: #fff; font-size: 17px; outline: none; }
+  input:focus { border-color: #2ee891; }
+  button { width: 100%; padding: 15px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #2ee891, #13b5a3); color: #032016; font-size: 16px; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  #error { color: #ff9b9b; text-align: center; margin-top: 12px; font-size: 14px; }
+  #result { display: none; text-align: center; margin-top: 18px; }
+  #code { font: 700 32px ui-monospace, monospace; letter-spacing: 4px; margin: 8px 0 12px; }
+  .ghost { background: #ffffff14; color: #eafff5; }
+  h2 { font-size: 16px; margin-bottom: 10px; }
+  ol { padding-left: 20px; color: #c4e0d4; line-height: 1.9; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .grid div { background: #ffffff0d; border-radius: 16px; padding: 14px 6px; text-align: center; font-size: 13px; }
+  .grid span { display: block; font-size: 24px; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🤖 MY BOT</h1>
+    <div class="pill"><i class="dot" id="dot"></i><span id="status">Loading...</span></div>
+  </header>
+
+  <form class="card" id="form">
+    <label for="number">WhatsApp number</label>
+    <input id="number" type="tel" placeholder="0771234567" required>
+    <label for="password">Admin password</label>
+    <input id="password" type="password" placeholder="••••••••" required>
+    <button id="submit">Get Pairing Code</button>
+    <p id="error"></p>
+    <div id="result">
+      <p>Oyage pairing code eka</p>
+      <div id="code"></div>
+      <button type="button" class="ghost" id="copy">📋 Copy code</button>
+    </div>
+  </form>
+
+  <section class="card">
+    <h2>Link karana widiha</h2>
+    <ol>
+      <li>WhatsApp → Linked devices</li>
+      <li>Link a device</li>
+      <li>Link with phone number instead</li>
+      <li>Code eka gahanna</li>
+    </ol>
+  </section>
+
+  <div class="grid">
+    <div><span>🏓</span>.ping</div>
+    <div><span>🕒</span>.time</div>
+    <div><span>📋</span>.menu</div>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id)
+
+  async function refresh() {
+    try {
+      const data = await (await fetch('/status')).json()
+      $('status').textContent = data.status
+      $('dot').className = data.connected ? 'dot on' : 'dot'
+      if (data.connected) $('result').style.display = 'none'
+    } catch {
+      $('status').textContent = 'Server offline'
+      $('dot').className = 'dot'
+    }
+  }
+  refresh()
+  setInterval(refresh, 3000)
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault()
+    $('submit').disabled = true
+    $('submit').textContent = 'Code eka gannawa...'
+    $('error').textContent = ''
+    $('result').style.display = 'none'
+    try {
+      const res = await fetch('/pair', {
+        method: 'POST',
+        body: new URLSearchParams({ number: $('number').value, password: $('password').value })
+      })
+      const data = await res.json()
+      if (data.code) {
+        $('code').textContent = data.code
+        $('copy').textContent = '📋 Copy code'
+        $('result').style.display = 'block'
+      } else {
+        $('error').textContent = data.error
+      }
+    } catch {
+      $('error').textContent = 'Server ekata connect wenna bari una'
+    }
+    $('submit').disabled = false
+    $('submit').textContent = 'Get Pairing Code'
+  })
+
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('code').textContent.replace('-', ''))
+      $('copy').textContent = '✅ Copied'
+    } catch {
+      $('copy').textContent = 'Code eka athin type karanna'
+    }
+  })
+</script>
+</body>
+</html>
