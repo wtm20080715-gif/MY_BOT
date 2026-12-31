@@ -1,33 +1,33 @@
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
-import { rm } from 'node:fs/promises'
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { readdir, readFile, mkdir, rename, rm } from 'node:fs/promises'
+import { createHash, timingSafeEqual, randomUUID } from 'node:crypto'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers, getInteractiveResponse } from '@whiskeysockets/baileys'
 import pino from 'pino'
 
 const PORT = process.env.PORT || 3000
-const PASSWORD = process.env.ADMIN_PASSWORD
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
+const INVITE_CODE = process.env.INVITE_CODE || ''
 const AUTH_DIR = process.env.AUTH_DIR || './auth'
+const MAX_USERS = Number(process.env.MAX_USERS) || 3
 
-if (!PASSWORD || PASSWORD.length < 8) {
-  console.error('ADMIN_PASSWORD eka set karanna (akuru 8kata wada).')
+const toNumber = v => String(v || '').replace(/\D/g, '').replace(/^0(?=\d{9}$)/, '94')
+const OWNER = toNumber(process.env.OWNER_NUMBER)
+
+if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
+  console.error('ADMIN_PASSWORD (8+), INVITE_CODE (6+), OWNER_NUMBER set karanna.')
   process.exit(1)
 }
 
-let sock
-let status = 'Patan gannawa...'
-let readyToPair = false
-let fails = 0
-let lockedUntil = 0
-
-const clearAuth = () => rm(AUTH_DIR, { recursive: true, force: true })
+const sessions = new Map() // number -> session
+const dirOf = number => AUTH_DIR + '/' + number
 
 // ---------- Popup menu ----------
 const menu = {
   list: {
-    title: '🤖 BLACKED V7',
-    body: 'WELCOME 👋 Pahala button eka obala command ekak thoranna.',
-    footer: 'BLACKED V7',
+    title: '🤖 MY BOT',
+    body: 'Ayubowan! 👋 Pahala button eka obala command ekak thoranna.',
+    footer: 'MY BOT',
     buttonText: '📋 Menu eka balanna',
     sections: [
       {
@@ -35,196 +35,293 @@ const menu = {
         rows: [
           { id: '.ping', title: '🏓 Ping', description: 'Bot wada da balanna' },
           { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
-          { id: '.about', title: 'ℹ️ About', description: 'Bot gana' }
+          { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
+          { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
         ]
       }
     ]
   }
 }
 
-// ---------- WhatsApp ----------
-async function startBot() {
-  let { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR)
-
-  // Kalin pairing ekak bage nawathila nam, aluthen patan gannawa
-  if (!state.creds.account && state.creds.me) {
-    await clearAuth()
-    ;({ state, saveCreds } = await useMultiFileAuthState(AUTH_DIR))
+// ---------- Sessions ----------
+async function removeSession(number) {
+  const session = sessions.get(number)
+  sessions.delete(number)
+  if (session?.sock) {
+    try {
+      await session.sock.logout()
+    } catch {
+      session.sock.end(undefined)
+    }
   }
+  await rm(dirOf(number), { recursive: true, force: true })
+}
 
-  sock = makeWASocket({
+async function notifyOwner(text) {
+  const owner = sessions.get(OWNER)
+  if (!owner?.connected) return
+  try {
+    await owner.sock.sendMessage(OWNER + '@s.whatsapp.net', { text })
+  } catch (err) {
+    console.error('Notify error:', err.message)
+  }
+}
+
+async function connect(number, session) {
+  const { state, saveCreds } = await useMultiFileAuthState(dirOf(number))
+  if (sessions.get(number) !== session) return
+
+  const sock = makeWASocket({
     auth: state,
     logger: pino({ level: 'silent' }),
     browser: Browsers.macOS('Chrome'),
-    markOnlineOnConnect: false
+    markOnlineOnConnect: false,
+    shouldSyncHistoryMessage: () => false
   })
-
+  session.sock = sock
   sock.ev.on('creds.update', saveCreds)
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
-    if (qr) {
-      readyToPair = true
-      status = 'Pair karanna ready'
-    }
+    if (sessions.get(number) !== session) return
+
+    if (qr) session.onReady?.()
 
     if (connection === 'open') {
-      readyToPair = false
-      status = 'Connected ✅'
-      console.log('Bot connected')
+      // Wena number ekakin link karala nam ain karanawa
+      if (sock.user.id.split(':')[0].split('@')[0] !== number) return removeSession(number)
 
-      // Aluthen pair unama admin ta message ekak (eka parak vitharai)
-      try {
-        const { writeFile } = await import('node:fs/promises')
-        await writeFile(AUTH_DIR + '/notified', '1', { flag: 'wx' })
-        const me = sock.user.id.split(':')[0].split('@')[0]
-        const admin = process.env.ADMIN_NUMBER || me
-        await sock.sendMessage(admin + '@s.whatsapp.net', { text: '✅ MY BOT pair una!\nNumber: ' + me })
-      } catch (err) {
-        if (err.code !== 'EEXIST') console.error('Notify error:', err.message)
+      session.connected = true
+      console.log('Connected:', number.slice(-4))
+      if (session.isNew) {
+        session.isNew = false
+        notifyOwner('✅ Aluth user kenek pair una: +' + number)
       }
     }
 
     if (connection === 'close') {
-      readyToPair = false
+      session.connected = false
       const code = lastDisconnect?.error?.output?.statusCode
-      console.log('Connection closed:', code)
+      console.log('Closed:', number.slice(-4), code)
 
-      if (code === DisconnectReason.connectionReplaced) {
-        status = 'Wena thanaka me session eka open wela. Bot eka restart karanna.'
+      const unpaired = !state.creds.account && code !== DisconnectReason.restartRequired
+      if (unpaired || code === DisconnectReason.loggedOut) {
+        sessions.delete(number)
+        await rm(dirOf(number), { recursive: true, force: true })
         return
       }
-      if (code === DisconnectReason.loggedOut) await clearAuth()
+      if (code === DisconnectReason.connectionReplaced) return
 
-      status = 'Aye connect wenawa...'
-      const wait = code === DisconnectReason.restartRequired ? 0 : 5000
-      setTimeout(run, wait)
+      setTimeout(() => run(number, session), code === DisconnectReason.restartRequired ? 500 : 5000)
     }
   })
 
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type !== 'notify') return
-
     for (const msg of messages) {
-      if (!msg.message) continue
-
-      const chat = msg.key.remoteJid
-      if (chat === 'status@broadcast') continue
-
-      // Popup menu eken select karana eka, naththam type karana command eka
-      const selected = getInteractiveResponse(msg)?.id
-      const text = (selected || msg.message.conversation || msg.message.extendedTextMessage?.text || '')
-        .trim()
-        .toLowerCase()
-
-      if (text === '.menu') {
-        try {
-          // User ge visthara
-          const own = msg.key.fromMe
-          const jid = own
-            ? sock.user.id
-            : [msg.key.participantAlt, msg.key.participant, msg.key.remoteJidAlt, chat]
-                .find(j => j?.endsWith('@s.whatsapp.net'))
-          const number = jid ? '+' + jid.split(':')[0].split('@')[0] : 'Hoyaganna bari'
-          const name = (own ? sock.user.name : msg.pushName) || 'User'
-          const now = new Date()
-          const caption = [
-            '╭───「 🤖 *BLACKED V7* 」',
-            '│ 👤 Nama: ' + name,
-            '│ 📱 Number: ' + number,
-            '│ 📅 Dawasa: ' + now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo' }),
-            '│ 🕒 Welawa: ' + now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo' }),
-            '╰──────────────'
-          ].join('\n')
-
-          let photo
-          try {
-            photo = readFileSync(new URL('./menu.jpg', import.meta.url))
-          } catch {
-            console.log('menu.jpg naha, text eka vitharak yawanawa')
-          }
-          await sock.sendMessage(chat, photo ? { image: photo, caption } : { text: caption }, { quoted: msg })
-          await sock.sendMessage(chat, menu)
-        } catch (err) {
-          console.error('Menu error:', err.message)
-        }
-        continue
-      }
-
-      // ---- Oyage commands methanata ekathu karanna ----
-      let reply
-      if (text === '.ping') reply = 'pong 🏓'
-      else if (text === '.time') reply = '🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' })
-      else if (text === '.about') reply = '🤖 *MY BOT*\nStatus: Online ✅'
-
-      if (reply) {
-        try {
-          await sock.sendMessage(chat, { text: reply }, { quoted: msg })
-        } catch (err) {
-          console.error('Send error:', err.message)
-        }
+      try {
+        await handle(number, sock, msg)
+      } catch (err) {
+        console.error('Message error:', err.message)
       }
     }
   })
 }
 
-function run() {
-  startBot().catch(err => {
+function run(number, session) {
+  if (sessions.get(number) !== session) return
+  connect(number, session).catch(err => {
     console.error(err)
-    setTimeout(run, 10000)
+    setTimeout(() => run(number, session), 10000)
   })
 }
 
-// ---------- Web site ----------
-const hash = s => createHash('sha256').update(s).digest()
-const passwordOk = p => timingSafeEqual(hash(p), hash(PASSWORD))
+// ---------- Commands ----------
+async function handle(number, sock, msg) {
+  if (!msg.message) return
+  const chat = msg.key.remoteJid
+  if (chat === 'status@broadcast') return
 
-const page = readFileSync(new URL('./index.html', import.meta.url))
+  const selected = getInteractiveResponse(msg)?.id
+  const text = (selected || msg.message.conversation || msg.message.extendedTextMessage?.text || '')
+    .trim()
+    .toLowerCase()
+
+  const own = msg.key.fromMe
+  const reply = t => sock.sendMessage(chat, { text: t }, { quoted: msg })
+
+  if (text === '.ping') return reply('pong 🏓')
+  if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
+  if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
+
+  // Account eke ayithikaruta vitharai
+  if (text === '.stop' && own) {
+    await reply('⛔ Bot eka ain karanawa. Ayubowan!')
+    await removeSession(number)
+    return
+  }
+
+  // Owner ta vitharai
+  if (text === '.users' && own && number === OWNER) {
+    const list = [...sessions].map(([n, s]) => (s.connected ? '🟢 +' : '🔴 +') + n)
+    return reply('*Users ' + list.length + '*\n' + list.join('\n'))
+  }
+
+  if (text === '.menu') {
+    const jid = own
+      ? sock.user.id
+      : [msg.key.participantAlt, msg.key.participant, msg.key.remoteJidAlt, chat]
+          .find(j => j?.endsWith('@s.whatsapp.net'))
+    const now = new Date()
+    const caption = [
+      '╭───「 🤖 *MY BOT* 」',
+      '│ 👤 Nama: ' + ((own ? sock.user.name : msg.pushName) || 'User'),
+      '│ 📱 Number: ' + (jid ? '+' + jid.split(':')[0].split('@')[0] : 'Hoyaganna bari'),
+      '│ 📅 Dawasa: ' + now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo' }),
+      '│ 🕒 Welawa: ' + now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo' }),
+      '╰──────────────'
+    ].join('\n')
+
+    let photo
+    try {
+      photo = readFileSync(new URL('./menu.jpg', import.meta.url))
+    } catch {
+      console.log('menu.jpg naha')
+    }
+    await sock.sendMessage(chat, photo ? { image: photo, caption } : { text: caption }, { quoted: msg })
+    await sock.sendMessage(chat, menu)
+  }
+}
+
+// ---------- Start ----------
+async function loadSessions() {
+  await mkdir(AUTH_DIR, { recursive: true })
+
+  // Kalin thibba eka session eka aluth folder ekata ganeema
+  try {
+    const creds = JSON.parse(await readFile(AUTH_DIR + '/creds.json', 'utf8'))
+    const number = creds.me.id.split(':')[0].split('@')[0]
+    const files = (await readdir(AUTH_DIR, { withFileTypes: true })).filter(f => f.isFile())
+    await mkdir(dirOf(number), { recursive: true })
+    for (const f of files) await rename(AUTH_DIR + '/' + f.name, dirOf(number) + '/' + f.name)
+  } catch (err) {
+    if (err.code !== 'ENOENT') console.error('Migrate error:', err.message)
+  }
+
+  for (const entry of await readdir(AUTH_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^\d+$/.test(entry.name)) continue
+    const { state } = await useMultiFileAuthState(dirOf(entry.name))
+    if (!state.creds.account) {
+      await rm(dirOf(entry.name), { recursive: true, force: true })
+      continue
+    }
+    const session = {}
+    sessions.set(entry.name, session)
+    run(entry.name, session)
+  }
+}
+
+// ---------- Web site ----------
+const hash = s => createHash('sha256').update(String(s)).digest()
+const same = (a, b) => timingSafeEqual(hash(a), hash(b))
+
+function guard(secret) {
+  let fails = 0
+  let lockedUntil = 0
+  return value => {
+    if (Date.now() < lockedUntil) return false
+    if (same(value, secret)) {
+      fails = 0
+      return true
+    }
+    if (++fails >= 10) {
+      lockedUntil = Date.now() + 15 * 60 * 1000
+      fails = 0
+    }
+    return false
+  }
+}
+const inviteOk = guard(INVITE_CODE)
+const adminOk = guard(ADMIN_PASSWORD)
 
 function json(res, code, data) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
   res.end(JSON.stringify(data))
 }
 
-const send = (res, code, error) => json(res, code, { error })
-
 async function pair(form, res) {
-  if (Date.now() < lockedUntil) return send(res, 429, 'Waradi password wadi. Vinadi 15kin try karanna.')
+  if (!inviteOk(form.get('invite') || '')) return json(res, 401, { error: 'Invite code waradiyi (naththam vinadi 15kin try karanna)' })
+  if (form.get('consent') !== 'yes') return json(res, 400, { error: 'Kalin ekanga wenna ona' })
 
-  if (!passwordOk(form.get('password') || '')) {
-    if (++fails >= 5) {
-      lockedUntil = Date.now() + 15 * 60 * 1000
-      fails = 0
-    }
-    return send(res, 401, 'Password waradiyi')
-  }
-  fails = 0
+  const number = toNumber(form.get('number'))
+  if (!/^[1-9]\d{8,14}$/.test(number)) return json(res, 400, { error: 'Number eka hariyata danna' })
+  if (sessions.has(number)) return json(res, 409, { error: 'Me number eka danatamat pair wela, naththam pair wemin thiyenawa' })
+  if (number !== OWNER && sessions.size >= MAX_USERS) return json(res, 409, { error: 'Users limit eka piri thiyenawa' })
 
-  const number = (form.get('number') || '').replace(/\D/g, '').replace(/^0(?=\d{9}$)/, '94')
-  if (!/^[1-9]\d{8,14}$/.test(number)) return send(res, 400, 'Country code ekka number eka danna (94...)')
-  if (!readyToPair) return send(res, 409, 'Thama ready nae, naththam dan connect wela. Status eka balanna.')
+  const session = { isNew: true, ticket: randomUUID() }
+  sessions.set(number, session)
+  const ready = new Promise((resolve, reject) => {
+    session.onReady = resolve
+    setTimeout(() => reject(new Error('timeout')), 30000)
+  })
+  run(number, session)
 
   try {
-    const code = await sock.requestPairingCode(number)
-    json(res, 200, { code: code.match(/.{1,4}/g).join('-') })
+    await ready
+    const code = await session.sock.requestPairingCode(number)
+    setTimeout(() => {
+      if (sessions.get(number) === session && session.isNew) removeSession(number)
+    }, 3 * 60 * 1000)
+    json(res, 200, { code: code.match(/.{1,4}/g).join('-'), ticket: session.ticket })
   } catch (err) {
-    console.error(err)
-    send(res, 500, 'Code eka ganna bari una. Aye try karanna.')
+    console.error('Pair error:', err.message)
+    await removeSession(number)
+    json(res, 500, { error: 'Code eka ganna bari una. Aye try karanna.' })
   }
 }
 
+async function admin(form, res) {
+  if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password waradiyi' })
+  const remove = form.get('remove')
+  if (remove && sessions.has(remove)) await removeSession(remove)
+  json(res, 200, {
+    max: MAX_USERS,
+    users: [...sessions].map(([number, s]) => ({ number, connected: !!s.connected }))
+  })
+}
+
+const pages = {
+  '/': readFileSync(new URL('./index.html', import.meta.url)),
+  '/admin': readFileSync(new URL('./admin.html', import.meta.url))
+}
+
 http.createServer((req, res) => {
-  if (req.method === 'POST' && req.url === '/pair') {
+  const url = new URL(req.url, 'http://localhost')
+
+  if (req.method === 'POST' && (url.pathname === '/pair' || url.pathname === '/admin')) {
     let body = ''
     req.on('data', chunk => {
       body += chunk
       if (body.length > 2000) req.destroy()
     })
-    req.on('end', () => pair(new URLSearchParams(body), res))
+    req.on('end', () => {
+      const action = url.pathname === '/pair' ? pair : admin
+      action(new URLSearchParams(body), res).catch(err => {
+        console.error(err)
+        json(res, 500, { error: 'Error ekak una' })
+      })
+    })
     return
   }
-  if (req.url === '/status') return json(res, 200, { status, connected: status.startsWith('Connected') })
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-  res.end(page)
+
+  if (url.pathname === '/status') {
+    const ticket = url.searchParams.get('ticket')
+    const mine = [...sessions.values()].find(s => ticket && s.ticket === ticket)
+    return json(res, 200, { connected: !!mine?.connected })
+  }
+
+  const page = pages[url.pathname]
+  res.writeHead(page ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' })
+  res.end(page || 'Not found')
 }).listen(PORT, () => console.log(`Web site: http://localhost:${PORT}`))
 
-run()
+await loadSessions()
