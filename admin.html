@@ -1,1601 +1,197 @@
 <!doctype html>
-<html lang="en" data-theme="green">
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#079468">
-  <title>BLACKED V7 — Owner Console</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script>
-    try {
-      const saved = localStorage.getItem('theme') || 'green'
-      if (['green', 'ocean', 'indigo', 'violet'].includes(saved)) document.documentElement.dataset.theme = saved
-    } catch {}
-  </script>
-  <style>
-    :root {
-      --accent: #079468;
-      --accent-2: #15be85;
-      --accent-ink: #ffffff;
-      --dark: #081e17;
-      --wash: #eaf4ef;
-      --soft: #dcefe6;
-      --line: #d6e8df;
-      --field: #f5faf7;
-      --text: #102820;
-      --muted: #5a776b;
-      --bubble-in: #f1f7f4;
-      --bubble-out: #d8f4e7;
-      --card-shadow: 0 10px 30px rgba(8, 36, 25, .07);
-      --nav-shadow: 0 10px 34px rgba(7, 34, 23, .18);
-      --leaf: #18a558;
-    }
-    :root[data-theme=ocean] {
-      --accent: #087ab7;
-      --accent-2: #21a4e3;
-      --dark: #08263e;
-      --wash: #eaf4fb;
-      --soft: #d9ebf7;
-      --line: #cee2ef;
-      --field: #f4f9fd;
-      --text: #0e2638;
-      --muted: #537087;
-      --bubble-in: #f0f7fb;
-      --bubble-out: #d7eefc;
-      --card-shadow: 0 10px 30px rgba(8, 38, 62, .08);
-      --nav-shadow: 0 10px 34px rgba(8, 38, 62, .20);
-      --leaf: #219ad0;
-    }
-    :root[data-theme=indigo] {
-      --accent: #4a55c7;
-      --accent-2: #737de9;
-      --dark: #171a45;
-      --wash: #eff0fa;
-      --soft: #e1e5f7;
-      --line: #d5daf0;
-      --field: #f7f8fd;
-      --text: #191d40;
-      --muted: #5c6290;
-      --bubble-in: #f2f3fc;
-      --bubble-out: #e2e5ff;
-      --card-shadow: 0 10px 30px rgba(23, 26, 69, .08);
-      --nav-shadow: 0 10px 34px rgba(23, 26, 69, .20);
-      --leaf: #6772dc;
-    }
-    :root[data-theme=violet] {
-      --accent: #7a3ec2;
-      --accent-2: #a462e7;
-      --dark: #260f43;
-      --wash: #f5effb;
-      --soft: #ebe0f8;
-      --line: #e0cef0;
-      --field: #faf7fe;
-      --text: #271540;
-      --muted: #6e5a86;
-      --bubble-in: #f7f2fc;
-      --bubble-out: #efe2fb;
-      --card-shadow: 0 10px 30px rgba(38, 15, 67, .08);
-      --nav-shadow: 0 10px 34px rgba(38, 15, 67, .22);
-      --leaf: #9a5ee0;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLACKED V7 Owner</title>
+<script>
+  try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'green' } catch {}
+</script>
+<style>
+  :root { --accent:#0b8f62; --dark:#07130f; --wash:#eef6f2; --soft:#e3f1eb; --line:#cfe3da; --field:#f5faf8; --text:#10261d; --muted:#4d6b5f; --leaf:#18a558; }
+  :root[data-theme=ocean] { --accent:#0277b5; --dark:#062a44; --wash:#eaf6fd; --soft:#dbeefa; --line:#c3e0f2; --field:#f4fafe; --text:#0c2435; --muted:#476479; --leaf:#1a9bd7; }
+  :root[data-theme=indigo] { --accent:#4650c8; --dark:#141743; --wash:#eef0fc; --soft:#e2e5fa; --line:#cdd2f3; --field:#f7f8fe; --text:#181b3d; --muted:#545a85; --leaf:#6470e0; }
+  :root[data-theme=violet] { --accent:#7a3fc4; --dark:#240d42; --wash:#f4eefc; --soft:#ebdffa; --line:#dccaf2; --field:#faf7fe; --text:#261540; --muted:#665382; --leaf:#9a5ee0; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background: var(--wash);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      min-height: 100dvh;
-      overflow-x: hidden;
-      transition: background-color .3s ease, color .3s ease;
-    }
-    .mono { font-family: 'DM Mono', ui-monospace, SFMono-Regular, monospace; }
-    button, input, textarea { font: inherit; color: inherit; }
-    button { cursor: pointer; border: 0; background: none; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, sans-serif; background: var(--wash); color: var(--text); padding-bottom: 100px; }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  .top { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 14px 18px; }
+  .brand { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 19px; }
+  .brand i { font-style: normal; width: 44px; height: 44px; border-radius: 14px; background: var(--dark); display: grid; place-items: center; }
+  .brand small { display: block; font-size: 11px; letter-spacing: 3px; color: var(--muted); }
+  .owner { background: var(--accent); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+  .hero { background: linear-gradient(150deg, var(--accent), var(--dark)); color: #fff; padding: 24px 20px 64px; }
+  h1 { font-size: 27px; margin-bottom: 8px; }
+  .pill { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .9; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #f5b942; }
+  .dot.on { background: #2ee891; box-shadow: 0 0 10px #2ee891; }
+  main { margin-top: -38px; padding: 0 16px; }
+  .card { background: #fff; border-radius: 22px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 28px #0b3f2a18; }
+  .tab { background: var(--accent); color: #fff; text-align: center; padding: 12px; border-radius: 14px; font-weight: 700; margin-bottom: 18px; }
+  .field { display: block; font-size: 14px; font-weight: 600; margin-bottom: 7px; }
+  input { width: 100%; padding: 16px; margin-bottom: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--field); font-size: 17px; outline: none; color: inherit; }
+  input:focus { border-color: var(--accent); }
+  .consent { display: flex; gap: 10px; font-size: 13px; line-height: 1.6; color: var(--muted); margin-bottom: 16px; }
+  .consent input { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+  button { width: 100%; padding: 16px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  #error { color: #c62f2f; text-align: center; margin-top: 12px; font-size: 14px; }
+  #result { display: none; text-align: center; margin-top: 18px; }
+  #code { font: 700 32px ui-monospace, monospace; letter-spacing: 4px; margin: 8px 0 12px; }
+  .ghost { background: var(--soft); color: var(--text); }
+  .list { padding: 4px 20px; }
+  .row { display: flex; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--soft); }
+  .row:last-child { border: 0; }
+  .row i { font-style: normal; flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--soft); display: grid; place-items: center; font-size: 22px; }
+  .row p { font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  h2 { font-size: 17px; margin-bottom: 10px; }
+  ol { padding-left: 20px; line-height: 2; font-size: 14px; color: var(--muted); }
+  section { scroll-margin-top: 16px; }
+  nav { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 436px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-radius: 30px; padding: 8px; box-shadow: 0 6px 30px #0b3f2a33; }
+  nav a { text-align: center; text-decoration: none; color: var(--muted); font-size: 12px; padding: 8px 0; border-radius: 20px; }
+  nav a span { display: block; font-size: 20px; }
+  nav a.active { background: var(--accent); color: #fff; }
+  .leaves { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+  .leaves i { position: absolute; top: -50px; background: var(--leaf); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2318a558' d='M50 70 L47.5 69.4 L46.7 70.0 L45.1 69.1 L44.5 70.2 L42.8 69.2 L42.3 70.5 L40.6 69.5 L40.2 71.1 L38.4 70.0 L38.1 71.7 L36.4 70.8 L36.0 72.5 L34.4 71.9 L34.0 73.5 L32.5 73.2 L32.1 74.6 L30.7 74.8 L30.2 75.9 L29.1 76.8 L31.6 77.4 L30.5 76.9 L34.0 77.7 L32.8 76.8 L36.3 77.6 L35.0 76.6 L38.5 77.3 L37.2 76.2 L40.6 76.8 L39.3 75.6 L42.7 76.0 L41.4 74.9 L44.7 74.9 L43.5 74.1 L46.5 73.6 L45.4 73.1 L48.3 72.0 L47.4 71.9ZM50 70 L47.3 66.7 L45.7 66.8 L44.3 64.1 L42.6 65.0 L41.3 62.0 L39.3 63.3 L38.0 60.2 L36.0 61.9 L34.7 58.9 L32.5 60.8 L31.2 58.0 L29.1 59.9 L27.6 57.5 L25.5 59.3 L23.8 57.5 L21.8 58.9 L19.9 57.8 L18.1 58.7 L15.8 58.9 L18.5 62.2 L17.5 60.4 L21.4 64.7 L20.7 62.4 L24.5 66.9 L23.9 64.3 L27.7 68.7 L27.1 65.8 L31.1 70.0 L30.5 67.2 L34.6 70.9 L33.9 68.3 L38.2 71.4 L37.4 69.1 L42.0 71.4 L41.0 69.7 L45.9 71.1 L44.7 70.1ZM50 70 L49.6 64.3 L47.9 63.2 L48.5 59.2 L45.9 58.7 L46.9 54.5 L43.7 54.4 L44.8 50.1 L41.2 50.3 L42.2 46.0 L38.4 46.4 L39.1 42.3 L35.3 42.7 L35.6 38.9 L31.9 39.2 L31.6 35.9 L28.3 35.9 L27.1 33.3 L24.4 32.8 L21.8 31.2 L22.1 36.8 L22.5 34.2 L23.3 41.9 L24.3 38.9 L24.9 46.7 L26.3 43.3 L27.0 51.1 L28.6 47.6 L29.6 55.2 L31.1 51.7 L32.7 58.9 L34.0 55.5 L36.2 62.2 L37.1 59.2 L40.2 65.2 L40.5 62.6 L44.7 67.9 L44.2 65.9ZM50 70 L53.9 63.8 L52.9 61.3 L56.6 57.6 L54.3 55.1 L58.5 51.4 L55.2 48.9 L59.7 45.2 L55.7 42.7 L60.1 39.0 L55.8 36.5 L59.7 32.8 L55.4 30.3 L58.5 26.6 L54.5 24.1 L56.6 20.4 L53.2 17.9 L53.9 14.2 L51.5 11.7 L50.0 8.0 L46.1 14.2 L48.5 11.7 L43.4 20.4 L46.8 17.9 L41.5 26.6 L45.5 24.1 L40.3 32.8 L44.6 30.3 L39.9 39.0 L44.2 36.5 L40.3 45.2 L44.3 42.7 L41.5 51.4 L44.8 48.9 L43.4 57.6 L45.7 55.1 L46.1 63.8 L47.1 61.3ZM50 70 L55.3 67.9 L55.8 65.9 L59.8 65.2 L59.5 62.6 L63.8 62.2 L62.9 59.2 L67.3 58.9 L66.0 55.5 L70.4 55.2 L68.9 51.7 L73.0 51.1 L71.4 47.6 L75.1 46.7 L73.7 43.3 L76.7 41.9 L75.7 38.9 L77.9 36.8 L77.5 34.2 L78.2 31.2 L72.9 33.3 L75.6 32.8 L68.4 35.9 L71.7 35.9 L64.4 38.9 L68.1 39.2 L60.9 42.3 L64.7 42.7 L57.8 46.0 L61.6 46.4 L55.2 50.1 L58.8 50.3 L53.1 54.5 L56.3 54.4 L51.5 59.2 L54.1 58.7 L50.4 64.3 L52.1 63.2ZM50 70 L54.1 71.1 L55.3 70.1 L58.0 71.4 L59.0 69.7 L61.8 71.4 L62.6 69.1 L65.4 70.9 L66.1 68.3 L68.9 70.0 L69.5 67.2 L72.3 68.7 L72.9 65.8 L75.5 66.9 L76.1 64.3 L78.6 64.7 L79.3 62.4 L81.5 62.2 L82.5 60.4 L84.2 58.9 L80.1 57.8 L81.9 58.7 L76.2 57.5 L78.2 58.9 L72.4 57.5 L74.5 59.3 L68.8 58.0 L70.9 59.9 L65.3 58.9 L67.5 60.8 L62.0 60.2 L64.0 61.9 L58.7 62.0 L60.7 63.3 L55.7 64.1 L57.4 65.0 L52.7 66.7 L54.3 66.8ZM50 70 L51.7 72.0 L52.6 71.9 L53.5 73.6 L54.6 73.1 L55.3 74.9 L56.5 74.1 L57.3 76.0 L58.6 74.9 L59.4 76.8 L60.7 75.6 L61.5 77.3 L62.8 76.2 L63.7 77.6 L65.0 76.6 L66.0 77.7 L67.2 76.8 L68.4 77.4 L69.5 76.9 L70.9 76.8 L69.3 74.8 L69.8 75.9 L67.5 73.2 L67.9 74.6 L65.6 71.9 L66.0 73.5 L63.6 70.8 L64.0 72.5 L61.6 70.0 L61.9 71.7 L59.4 69.5 L59.8 71.1 L57.2 69.2 L57.7 70.5 L54.9 69.1 L55.5 70.2 L52.5 69.4 L53.3 70.0Z'/%3E%3Cpath stroke='%2318a558' stroke-width='3' d='M50 68V96'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2318a558' d='M50 70 L47.5 69.4 L46.7 70.0 L45.1 69.1 L44.5 70.2 L42.8 69.2 L42.3 70.5 L40.6 69.5 L40.2 71.1 L38.4 70.0 L38.1 71.7 L36.4 70.8 L36.0 72.5 L34.4 71.9 L34.0 73.5 L32.5 73.2 L32.1 74.6 L30.7 74.8 L30.2 75.9 L29.1 76.8 L31.6 77.4 L30.5 76.9 L34.0 77.7 L32.8 76.8 L36.3 77.6 L35.0 76.6 L38.5 77.3 L37.2 76.2 L40.6 76.8 L39.3 75.6 L42.7 76.0 L41.4 74.9 L44.7 74.9 L43.5 74.1 L46.5 73.6 L45.4 73.1 L48.3 72.0 L47.4 71.9ZM50 70 L47.3 66.7 L45.7 66.8 L44.3 64.1 L42.6 65.0 L41.3 62.0 L39.3 63.3 L38.0 60.2 L36.0 61.9 L34.7 58.9 L32.5 60.8 L31.2 58.0 L29.1 59.9 L27.6 57.5 L25.5 59.3 L23.8 57.5 L21.8 58.9 L19.9 57.8 L18.1 58.7 L15.8 58.9 L18.5 62.2 L17.5 60.4 L21.4 64.7 L20.7 62.4 L24.5 66.9 L23.9 64.3 L27.7 68.7 L27.1 65.8 L31.1 70.0 L30.5 67.2 L34.6 70.9 L33.9 68.3 L38.2 71.4 L37.4 69.1 L42.0 71.4 L41.0 69.7 L45.9 71.1 L44.7 70.1ZM50 70 L49.6 64.3 L47.9 63.2 L48.5 59.2 L45.9 58.7 L46.9 54.5 L43.7 54.4 L44.8 50.1 L41.2 50.3 L42.2 46.0 L38.4 46.4 L39.1 42.3 L35.3 42.7 L35.6 38.9 L31.9 39.2 L31.6 35.9 L28.3 35.9 L27.1 33.3 L24.4 32.8 L21.8 31.2 L22.1 36.8 L22.5 34.2 L23.3 41.9 L24.3 38.9 L24.9 46.7 L26.3 43.3 L27.0 51.1 L28.6 47.6 L29.6 55.2 L31.1 51.7 L32.7 58.9 L34.0 55.5 L36.2 62.2 L37.1 59.2 L40.2 65.2 L40.5 62.6 L44.7 67.9 L44.2 65.9ZM50 70 L53.9 63.8 L52.9 61.3 L56.6 57.6 L54.3 55.1 L58.5 51.4 L55.2 48.9 L59.7 45.2 L55.7 42.7 L60.1 39.0 L55.8 36.5 L59.7 32.8 L55.4 30.3 L58.5 26.6 L54.5 24.1 L56.6 20.4 L53.2 17.9 L53.9 14.2 L51.5 11.7 L50.0 8.0 L46.1 14.2 L48.5 11.7 L43.4 20.4 L46.8 17.9 L41.5 26.6 L45.5 24.1 L40.3 32.8 L44.6 30.3 L39.9 39.0 L44.2 36.5 L40.3 45.2 L44.3 42.7 L41.5 51.4 L44.8 48.9 L43.4 57.6 L45.7 55.1 L46.1 63.8 L47.1 61.3ZM50 70 L55.3 67.9 L55.8 65.9 L59.8 65.2 L59.5 62.6 L63.8 62.2 L62.9 59.2 L67.3 58.9 L66.0 55.5 L70.4 55.2 L68.9 51.7 L73.0 51.1 L71.4 47.6 L75.1 46.7 L73.7 43.3 L76.7 41.9 L75.7 38.9 L77.9 36.8 L77.5 34.2 L78.2 31.2 L72.9 33.3 L75.6 32.8 L68.4 35.9 L71.7 35.9 L64.4 38.9 L68.1 39.2 L60.9 42.3 L64.7 42.7 L57.8 46.0 L61.6 46.4 L55.2 50.1 L58.8 50.3 L53.1 54.5 L56.3 54.4 L51.5 59.2 L54.1 58.7 L50.4 64.3 L52.1 63.2ZM50 70 L54.1 71.1 L55.3 70.1 L58.0 71.4 L59.0 69.7 L61.8 71.4 L62.6 69.1 L65.4 70.9 L66.1 68.3 L68.9 70.0 L69.5 67.2 L72.3 68.7 L72.9 65.8 L75.5 66.9 L76.1 64.3 L78.6 64.7 L79.3 62.4 L81.5 62.2 L82.5 60.4 L84.2 58.9 L80.1 57.8 L81.9 58.7 L76.2 57.5 L78.2 58.9 L72.4 57.5 L74.5 59.3 L68.8 58.0 L70.9 59.9 L65.3 58.9 L67.5 60.8 L62.0 60.2 L64.0 61.9 L58.7 62.0 L60.7 63.3 L55.7 64.1 L57.4 65.0 L52.7 66.7 L54.3 66.8ZM50 70 L51.7 72.0 L52.6 71.9 L53.5 73.6 L54.6 73.1 L55.3 74.9 L56.5 74.1 L57.3 76.0 L58.6 74.9 L59.4 76.8 L60.7 75.6 L61.5 77.3 L62.8 76.2 L63.7 77.6 L65.0 76.6 L66.0 77.7 L67.2 76.8 L68.4 77.4 L69.5 76.9 L70.9 76.8 L69.3 74.8 L69.8 75.9 L67.5 73.2 L67.9 74.6 L65.6 71.9 L66.0 73.5 L63.6 70.8 L64.0 72.5 L61.6 70.0 L61.9 71.7 L59.4 69.5 L59.8 71.1 L57.2 69.2 L57.7 70.5 L54.9 69.1 L55.5 70.2 L52.5 69.4 L53.3 70.0Z'/%3E%3Cpath stroke='%2318a558' stroke-width='3' d='M50 68V96'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .6; animation: fall linear infinite; }
+  @keyframes fall {
+    0% { transform: translate(0, 0) rotate(0); }
+    50% { transform: translate(40px, 55vh) rotate(180deg); }
+    100% { transform: translate(-25px, 115vh) rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .leaves { display: none; } }
 
-    /* Desktop stage */
-    .desktop-bg, .desktop-right { display: none; }
-    .app-shell { position: relative; width: 100%; max-width: 480px; margin: 0 auto; min-height: 100dvh; z-index: 2; }
-    @media (min-width: 560px) {
-      body {
-        background-color: var(--wash);
-        background-image: radial-gradient(circle at 14% 15%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 34%),
-                          radial-gradient(circle at 86% 84%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 36%);
-        padding: 18px;
-      }
-      .app-shell {
-        min-height: calc(100dvh - 36px);
-        background: var(--wash);
-        border-radius: 28px;
-        border: 1px solid rgba(255,255,255,.85);
-        box-shadow: 0 28px 80px rgba(7, 31, 22, .18), 0 4px 16px rgba(7, 31, 22, .08);
-        overflow: hidden;
-      }
-    }
-    @media (min-width: 1120px) {
-      .desktop-bg {
-        display: flex; flex-direction: column; justify-content: center; gap: 14px;
-        position: fixed; left: calc(50% - 530px); top: 50%; transform: translateY(-50%);
-        width: 250px; color: var(--text); pointer-events: none; opacity: .78;
-      }
-      .desktop-bg .badge { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 7px 12px; border-radius: 99px; background: #fff; border: 1px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-      .desktop-bg h2 { font-size: 28px; line-height: 1.2; letter-spacing: -.04em; font-weight: 800; }
-      .desktop-bg p { font-size: 13px; line-height: 1.7; color: var(--muted); }
-      .desktop-bg .mini-feature { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 600; color: var(--muted); }
-      .desktop-bg .mini-feature i { width: 24px; height: 24px; border-radius: 8px; background: var(--soft); color: var(--accent); display: grid; place-items: center; font-style: normal; font-size: 13px; }
-    }
-    @media (min-width: 1180px) {
-      .desktop-right { display: flex; position: fixed; left: calc(50% + 265px); top: 50%; transform: translateY(-50%); width: 230px; flex-direction: column; gap: 12px; pointer-events: none; }
-      .desktop-right .stat-tile { padding: 14px; border-radius: 16px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9); box-shadow: 0 8px 24px rgba(7,31,22,.06); }
-      .desktop-right .stat-tile strong { display: block; font-size: 13px; color: var(--text); margin-bottom: 4px; }
-      .desktop-right .stat-tile span { font-size: 11px; line-height: 1.5; color: var(--muted); }
-    }
-
-    /* Falling leaves */
-    .leaves { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; opacity: .36; }
-    .leaves i {
-      position: absolute; top: -50px; background: var(--leaf);
-      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2318a558' d='M50 70 L47.5 69.4 L46.7 70.0 L45.1 69.1 L44.5 70.2 L42.8 69.2 L42.3 70.5 L40.6 69.5 L40.2 71.1 L38.4 70.0 L38.1 71.7 L36.4 70.8 L36.0 72.5 L34.4 71.9 L34.0 73.5 L32.5 73.2 L32.1 74.6 L30.7 74.8 L30.2 75.9 L29.1 76.8 L31.6 77.4 L30.5 76.9 L34.0 77.7 L32.8 76.8 L36.3 77.6 L35.0 76.6 L38.5 77.3 L37.2 76.2 L40.6 76.8 L39.3 75.6 L42.7 76.0 L41.4 74.9 L44.7 74.9 L43.5 74.1 L46.5 73.6 L45.4 73.1 L48.3 72.0 L47.4 71.9ZM50 70 L47.3 66.7 L45.7 66.8 L44.3 64.1 L42.6 65.0 L41.3 62.0 L39.3 63.3 L38.0 60.2 L36.0 61.9 L34.7 58.9 L32.5 60.8 L31.2 58.0 L29.1 59.9 L27.6 57.5 L25.5 59.3 L23.8 57.5 L21.8 58.9 L19.9 57.8 L18.1 58.7 L15.8 58.9 L18.5 62.2 L17.5 60.4 L21.4 64.7 L20.7 62.4 L24.5 66.9 L23.9 64.3 L27.7 68.7 L27.1 65.8 L31.1 70.0 L30.5 67.2 L34.6 70.9 L33.9 68.3 L38.2 71.4 L37.4 69.1 L42.0 71.4 L41.0 69.7 L45.9 71.1 L44.7 70.1ZM50 70 L49.6 64.3 L47.9 63.2 L48.5 59.2 L45.9 58.7 L46.9 54.5 L43.7 54.4 L44.8 50.1 L41.2 50.3 L42.2 46.0 L38.4 46.4 L39.1 42.3 L35.3 42.7 L35.6 38.9 L31.9 39.2 L31.6 35.9 L28.3 35.9 L27.1 33.3 L24.4 32.8 L21.8 31.2 L22.1 36.8 L22.5 34.2 L23.3 41.9 L24.3 38.9 L24.9 46.7 L26.3 43.3 L27.0 51.1 L28.6 47.6 L29.6 55.2 L31.1 51.7 L32.7 58.9 L34.0 55.5 L36.2 62.2 L37.1 59.2 L40.2 65.2 L40.5 62.6 L44.7 67.9 L44.2 65.9ZM50 70 L53.9 63.8 L52.9 61.3 L56.6 57.6 L54.3 55.1 L58.5 51.4 L55.2 48.9 L59.7 45.2 L55.7 42.7 L60.1 39.0 L55.8 36.5 L59.7 32.8 L55.4 30.3 L58.5 26.6 L54.5 24.1 L56.6 20.4 L53.2 17.9 L53.9 14.2 L51.5 11.7 L50.0 8.0 L46.1 14.2 L48.5 11.7 L43.4 20.4 L46.8 17.9 L41.5 26.6 L45.5 24.1 L40.3 32.8 L44.6 30.3 L39.9 39.0 L44.2 36.5 L40.3 45.2 L44.3 42.7 L41.5 51.4 L44.8 48.9 L43.4 57.6 L45.7 55.1 L46.1 63.8 L47.1 61.3ZM50 70 L55.3 67.9 L55.8 65.9 L59.8 65.2 L59.5 62.6 L63.8 62.2 L62.9 59.2 L67.3 58.9 L66.0 55.5 L70.4 55.2 L68.9 51.7 L73.0 51.1 L71.4 47.6 L75.1 46.7 L73.7 43.3 L76.7 41.9 L75.7 38.9 L77.9 36.8 L77.5 34.2 L78.2 31.2 L72.9 33.3 L75.6 32.8 L68.4 35.9 L71.7 35.9 L64.4 38.9 L68.1 39.2 L60.9 42.3 L64.7 42.7 L57.8 46.0 L61.6 46.4 L55.2 50.1 L58.8 50.3 L53.1 54.5 L56.3 54.4 L51.5 59.2 L54.1 58.7 L50.4 64.3 L52.1 63.2ZM50 70 L54.1 71.1 L55.3 70.1 L58.0 71.4 L59.0 69.7 L61.8 71.4 L62.6 69.1 L65.4 70.9 L66.1 68.3 L68.9 70.0 L69.5 67.2 L72.3 68.7 L72.9 65.8 L75.5 66.9 L76.1 64.3 L78.6 64.7 L79.3 62.4 L81.5 62.2 L82.5 60.4 L84.2 58.9 L80.1 57.8 L81.9 58.7 L76.2 57.5 L78.2 58.9 L72.4 57.5 L74.5 59.3 L68.8 58.0 L70.9 59.9 L65.3 58.9 L67.5 60.8 L62.0 60.2 L64.0 61.9 L58.7 62.0 L60.7 63.3 L55.7 64.1 L57.4 65.0 L52.7 66.7 L54.3 66.8ZM50 70 L51.7 72.0 L52.6 71.9 L53.5 73.6 L54.6 73.1 L55.3 74.9 L56.5 74.1 L57.3 76.0 L58.6 74.9 L59.4 76.8 L60.7 75.6 L61.5 77.3 L62.8 76.2 L63.7 77.6 L65.0 76.6 L66.0 77.7 L67.2 76.8 L68.4 77.4 L69.5 76.9 L70.9 76.8 L69.3 74.8 L69.8 75.9 L67.5 73.2 L67.9 74.6 L65.6 71.9 L66.0 73.5 L63.6 70.8 L64.0 72.5 L61.6 70.0 L61.9 71.7 L59.4 69.5 L59.8 71.1 L57.2 69.2 L57.7 70.5 L54.9 69.1 L55.5 70.2 L52.5 69.4 L53.3 70.0Z'/%3E%3Cpath stroke='%2318a558' stroke-width='3' d='M50 68V96'/%3E%3C/svg%3E") center / contain no-repeat;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2318a558' d='M50 70 L47.5 69.4 L46.7 70.0 L45.1 69.1 L44.5 70.2 L42.8 69.2 L42.3 70.5 L40.6 69.5 L40.2 71.1 L38.4 70.0 L38.1 71.7 L36.4 70.8 L36.0 72.5 L34.4 71.9 L34.0 73.5 L32.5 73.2 L32.1 74.6 L30.7 74.8 L30.2 75.9 L29.1 76.8 L31.6 77.4 L30.5 76.9 L34.0 77.7 L32.8 76.8 L36.3 77.6 L35.0 76.6 L38.5 77.3 L37.2 76.2 L40.6 76.8 L39.3 75.6 L42.7 76.0 L41.4 74.9 L44.7 74.9 L43.5 74.1 L46.5 73.6 L45.4 73.1 L48.3 72.0 L47.4 71.9ZM50 70 L47.3 66.7 L45.7 66.8 L44.3 64.1 L42.6 65.0 L41.3 62.0 L39.3 63.3 L38.0 60.2 L36.0 61.9 L34.7 58.9 L32.5 60.8 L31.2 58.0 L29.1 59.9 L27.6 57.5 L25.5 59.3 L23.8 57.5 L21.8 58.9 L19.9 57.8 L18.1 58.7 L15.8 58.9 L18.5 62.2 L17.5 60.4 L21.4 64.7 L20.7 62.4 L24.5 66.9 L23.9 64.3 L27.7 68.7 L27.1 65.8 L31.1 70.0 L30.5 67.2 L34.6 70.9 L33.9 68.3 L38.2 71.4 L37.4 69.1 L42.0 71.4 L41.0 69.7 L45.9 71.1 L44.7 70.1ZM50 70 L49.6 64.3 L47.9 63.2 L48.5 59.2 L45.9 58.7 L46.9 54.5 L43.7 54.4 L44.8 50.1 L41.2 50.3 L42.2 46.0 L38.4 46.4 L39.1 42.3 L35.3 42.7 L35.6 38.9 L31.9 39.2 L31.6 35.9 L28.3 35.9 L27.1 33.3 L24.4 32.8 L21.8 31.2 L22.1 36.8 L22.5 34.2 L23.3 41.9 L24.3 38.9 L24.9 46.7 L26.3 43.3 L27.0 51.1 L28.6 47.6 L29.6 55.2 L31.1 51.7 L32.7 58.9 L34.0 55.5 L36.2 62.2 L37.1 59.2 L40.2 65.2 L40.5 62.6 L44.7 67.9 L44.2 65.9ZM50 70 L53.9 63.8 L52.9 61.3 L56.6 57.6 L54.3 55.1 L58.5 51.4 L55.2 48.9 L59.7 45.2 L55.7 42.7 L60.1 39.0 L55.8 36.5 L59.7 32.8 L55.4 30.3 L58.5 26.6 L54.5 24.1 L56.6 20.4 L53.2 17.9 L53.9 14.2 L51.5 11.7 L50.0 8.0 L46.1 14.2 L48.5 11.7 L43.4 20.4 L46.8 17.9 L41.5 26.6 L45.5 24.1 L40.3 32.8 L44.6 30.3 L39.9 39.0 L44.2 36.5 L40.3 45.2 L44.3 42.7 L41.5 51.4 L44.8 48.9 L43.4 57.6 L45.7 55.1 L46.1 63.8 L47.1 61.3ZM50 70 L55.3 67.9 L55.8 65.9 L59.8 65.2 L59.5 62.6 L63.8 62.2 L62.9 59.2 L67.3 58.9 L66.0 55.5 L70.4 55.2 L68.9 51.7 L73.0 51.1 L71.4 47.6 L75.1 46.7 L73.7 43.3 L76.7 41.9 L75.7 38.9 L77.9 36.8 L77.5 34.2 L78.2 31.2 L72.9 33.3 L75.6 32.8 L68.4 35.9 L71.7 35.9 L64.4 38.9 L68.1 39.2 L60.9 42.3 L64.7 42.7 L57.8 46.0 L61.6 46.4 L55.2 50.1 L58.8 50.3 L53.1 54.5 L56.3 54.4 L51.5 59.2 L54.1 58.7 L50.4 64.3 L52.1 63.2ZM50 70 L54.1 71.1 L55.3 70.1 L58.0 71.4 L59.0 69.7 L61.8 71.4 L62.6 69.1 L65.4 70.9 L66.1 68.3 L68.9 70.0 L69.5 67.2 L72.3 68.7 L72.9 65.8 L75.5 66.9 L76.1 64.3 L78.6 64.7 L79.3 62.4 L81.5 62.2 L82.5 60.4 L84.2 58.9 L80.1 57.8 L81.9 58.7 L76.2 57.5 L78.2 58.9 L72.4 57.5 L74.5 59.3 L68.8 58.0 L70.9 59.9 L65.3 58.9 L67.5 60.8 L62.0 60.2 L64.0 61.9 L58.7 62.0 L60.7 63.3 L55.7 64.1 L57.4 65.0 L52.7 66.7 L54.3 66.8ZM50 70 L51.7 72.0 L52.6 71.9 L53.5 73.6 L54.6 73.1 L55.3 74.9 L56.5 74.1 L57.3 76.0 L58.6 74.9 L59.4 76.8 L60.7 75.6 L61.5 77.3 L62.8 76.2 L63.7 77.6 L65.0 76.6 L66.0 77.7 L67.2 76.8 L68.4 77.4 L69.5 76.9 L70.9 76.8 L69.3 74.8 L69.8 75.9 L67.5 73.2 L67.9 74.6 L65.6 71.9 L66.0 73.5 L63.6 70.8 L64.0 72.5 L61.6 70.0 L61.9 71.7 L59.4 69.5 L59.8 71.1 L57.2 69.2 L57.7 70.5 L54.9 69.1 L55.5 70.2 L52.5 69.4 L53.3 70.0Z'/%3E%3Cpath stroke='%2318a558' stroke-width='3' d='M50 68V96'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .6; animation: fall linear infinite; }
-      @keyframes fall {
-        0% { transform: translate(0, -20px) rotate(0deg); }
-        50% { transform: translate(32px, 52vh) rotate(180deg); }
-        100% { transform: translate(-22px, 115vh) rotate(360deg); }
-      }
-      @media (prefers-reduced-motion: reduce) { .leaves { display: none !important; } * { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-
-    /* Header */
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      display: flex; align-items: center; gap: 10px;
-      padding: 13px 16px;
-      background: rgba(255,255,255,.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(16,40,32,.07);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .brand-icon {
-      width: 42px; height: 42px; flex: none; border-radius: 14px;
-      background: linear-gradient(145deg, var(--accent), var(--dark));
-      display: grid; place-items: center; color: #fff;
-      box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 30%, transparent);
-    }
-    .brand-title { font-size: 15px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
-    .brand-sub { font-size: 10px; font-weight: 700; letter-spacing: .16em; color: var(--muted); margin-top: 2px; white-space: nowrap; }
-    .top-actions { display: flex; align-items: center; gap: 7px; }
-    .icon-btn {
-      width: 38px; height: 38px; border-radius: 12px;
-      background: var(--field); border: 1px solid var(--line);
-      display: grid; place-items: center; color: var(--text);
-      position: relative; transition: transform .2s, background .2s;
-    }
-    .icon-btn:hover { background: var(--soft); }
-    .icon-btn:active { transform: scale(.93); }
-    .icon-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .notif-badge {
-      position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px;
-      border-radius: 99px; background: #ef4444; color: #fff;
-      font-size: 10px; font-weight: 800; display: grid; place-items: center; padding: 0 4px;
-      border: 2px solid #fff;
-    }
-    .notif-badge:empty, .notif-badge.hidden { display: none; }
-
-    /* Theme popover */
-    .theme-popover {
-      position: absolute; top: 62px; right: 14px; width: 244px; z-index: 35;
-      background: #fff; border: 1px solid var(--line); border-radius: 18px;
-      padding: 10px; box-shadow: 0 18px 46px rgba(8, 30, 20, .18);
-      transform-origin: top right; transition: opacity .2s, transform .2s;
-    }
-    .theme-popover[hidden] { display: none; }
-    .theme-popover-title { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 5px 8px 9px; }
-    .theme-popover button {
-      width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px;
-      border-radius: 11px; font-size: 13px; font-weight: 700; text-align: left;
-    }
-    .theme-popover button:hover, .theme-popover button[aria-pressed=true] { background: var(--field); }
-    .theme-swatch { width: 26px; height: 26px; border-radius: 8px; flex: none; }
-    .theme-check { margin-left: auto; color: var(--accent); opacity: 0; }
-    .theme-popover button[aria-pressed=true] .theme-check { opacity: 1; }
-
-    /* Hero */
-    .hero { padding: 16px 16px 0; }
-    .hero-panel {
-      position: relative; overflow: hidden; border-radius: 22px;
-      padding: 19px 18px 15px; color: #fff;
-      background: linear-gradient(138deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 66%, var(--dark)) 48%, var(--dark) 100%);
-      box-shadow: 0 14px 28px color-mix(in srgb, var(--dark) 22%, transparent);
-      transition: background .35s ease;
-    }
-    .hero-panel::before {
-      content: ''; position: absolute; width: 180px; height: 180px; border-radius: 50%;
-      right: -48px; top: -65px; background: rgba(255,255,255,.12); pointer-events: none;
-    }
-    .hero-panel::after {
-      content: ''; position: absolute; width: 120px; height: 120px; border-radius: 50%;
-      right: 68px; bottom: -68px; border: 22px solid rgba(255,255,255,.07); pointer-events: none;
-    }
-    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; position: relative; z-index: 1; }
-    .hero-kicker { font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.75); margin-bottom: 5px; }
-    .hero h1 { font-size: 23px; font-weight: 800; letter-spacing: -.035em; line-height: 1.15; }
-    .hero-owner { margin-top: 6px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.2); padding: 5px 9px; border-radius: 99px; }
-    .mode-pill {
-      flex: none; display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 9px; border-radius: 99px; background: rgba(0,0,0,.23);
-      border: 1px solid rgba(255,255,255,.18); font-size: 10px; font-weight: 800; letter-spacing: .04em;
-      color: #fff; cursor: pointer;
-    }
-    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #45f3a2; box-shadow: 0 0 0 3px rgba(69,243,162,.2); animation: pulse 2s infinite; }
-    .live-dot.amber { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,.22); }
-    @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(69,243,162,0); } }
-    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 17px; position: relative; z-index: 1; }
-    .hero-stat { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(6px); border-radius: 14px; padding: 9px 10px; }
-    .hero-stat strong { display: block; font-size: 19px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
-    .hero-stat span { display: block; margin-top: 3px; font-size: 10px; font-weight: 600; color: rgba(255,255,255,.78); }
-
-    /* Main & Views */
-    main { padding: 14px 16px 106px; }
-    .view { display: none; animation: fadeIn .24s ease; }
-    .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 11px; }
-    .section-title { font-size: 17px; font-weight: 800; letter-spacing: -.03em; }
-    .section-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .mini-btn {
-      display: inline-flex; align-items: center; gap: 5px; padding: 8px 11px; border-radius: 10px;
-      background: #fff; border: 1px solid var(--line); color: var(--text);
-      font-size: 11px; font-weight: 700; white-space: nowrap; transition: background .2s, transform .15s;
-    }
-    .mini-btn:hover { background: var(--soft); }
-    .mini-btn:active { transform: scale(.95); }
-    .mini-btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* Inbox Toolbar */
-    .inbox-toolbar { margin-bottom: 10px; }
-    .search-wrap { position: relative; margin-bottom: 9px; }
-    .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
-    .search-wrap input {
-      width: 100%; height: 42px; padding: 0 36px 0 39px;
-      border-radius: 13px; border: 1px solid var(--line); background: #fff;
-      font-size: 13px; font-weight: 500; outline: none; transition: border .2s, box-shadow .2s;
-    }
-    .search-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }
-    .search-wrap input::placeholder { color: #8aa097; }
-    .search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); font-size: 15px; }
-    .search-clear[hidden] { display: none; }
-    .filter-row { display: flex; gap: 7px; align-items: center; justify-content: space-between; }
-    .filter-pills { display: flex; gap: 6px; }
-    .filter-pill {
-      padding: 7px 11px; border-radius: 99px; background: #fff; border: 1px solid var(--line);
-      font-size: 11px; font-weight: 700; color: var(--muted); transition: all .2s;
-    }
-    .filter-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 24%, transparent); }
-    .top-pin-info { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--accent); white-space: nowrap; }
-
-    /* Inbox Feed */
-    .feed-shell { position: relative; }
-    .feed-meta {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 3px 8px; font-size: 11px; color: var(--muted); font-weight: 600;
-    }
-    .feed-meta b { color: var(--text); }
-    .live-toggle-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
-    .switch { width: 32px; height: 18px; border-radius: 99px; background: #cbdad2; position: relative; transition: background .2s; padding: 0; }
-    .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s; }
-    .switch.on { background: var(--accent); }
-    .switch.on::after { transform: translateX(14px); }
-    .message-feed {
-      display: flex; flex-direction: column; gap: 10px;
-      max-height: min(54vh, 470px); min-height: 260px;
-      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-      padding: 2px 3px 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
-    }
-    .message-feed::-webkit-scrollbar { width: 5px; }
-    .message-feed::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
-    .msg-card {
-      position: relative; background: #fff; border: 1px solid var(--line);
-      border-radius: 18px; padding: 13px 13px 11px 15px;
-      box-shadow: 0 5px 18px rgba(10, 40, 26, .045);
-      transition: transform .2s, border-color .2s, box-shadow .2s;
-      overflow: hidden;
-    }
-    .msg-card::before {
-      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-      background: var(--line);
-    }
-    .msg-card.unread { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 12%, transparent); }
-    .msg-card.unread::before { background: var(--accent); width: 4px; }
-    .msg-card.replied::before { background: #22b573; }
-    .msg-card.just-arrived { animation: arriveCard .75s cubic-bezier(.2, .9, .25, 1); }
-    @keyframes arriveCard {
-      0% { opacity: 0; transform: translateY(-18px) scale(.97); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 36%, transparent); }
-      65% { opacity: 1; transform: translateY(0) scale(1); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
-      100% { box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 12%, transparent); }
-    }
-    .msg-header { display: flex; align-items: center; gap: 9px; }
-    .avatar {
-      width: 36px; height: 36px; border-radius: 12px; flex: none;
-      display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--accent);
-      background: var(--soft); overflow: hidden; position: relative;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .msg-sender { min-width: 0; flex: 1; }
-    .msg-name-row { display: flex; align-items: center; gap: 6px; }
-    .msg-name { font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .new-tag { flex: none; padding: 2px 6px; border-radius: 6px; background: var(--accent); color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .04em; }
-    .msg-number { font-size: 11px; color: var(--muted); margin-top: 1px; }
-    .msg-time { font-size: 10px; font-weight: 600; color: var(--muted); text-align: right; flex: none; align-self: flex-start; padding-top: 2px; }
-    .bubble-in {
-      margin: 10px 0 0 45px; padding: 10px 12px; border-radius: 4px 14px 14px 14px;
-      background: var(--bubble-in); font-size: 13px; line-height: 1.55;
-      color: var(--text); word-break: break-word; white-space: pre-wrap; cursor: pointer;
-    }
-    .reply-stack { margin: 8px 0 0 45px; display: flex; flex-direction: column; gap: 6px; }
-    .bubble-out {
-      padding: 9px 11px; border-radius: 13px 4px 13px 13px;
-      background: var(--bubble-out); font-size: 12.5px; line-height: 1.5;
-      color: var(--text); word-break: break-word; white-space: pre-wrap;
-    }
-    .reply-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; font-size: 10px; font-weight: 700; color: var(--muted); }
-    .reply-meta .sent-check { color: var(--accent); display: inline-flex; align-items: center; gap: 3px; }
-    .msg-actions { display: flex; align-items: center; gap: 7px; margin: 10px 0 0 45px; flex-wrap: wrap; }
-    .action-pill {
-      display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 9px;
-      font-size: 11px; font-weight: 800; transition: transform .15s, background .2s;
-    }
-    .action-pill:active { transform: scale(.94); }
-    .action-pill.reply { background: var(--accent); color: #fff; }
-    .action-pill.reply:hover { background: var(--dark); }
-    .action-pill.soft { background: var(--field); color: var(--text); border: 1px solid var(--line); }
-    .action-pill.soft:hover { background: var(--soft); }
-    .action-pill.copy { margin-left: auto; padding: 7px 9px; color: var(--muted); }
-    .empty-state {
-      background: #fff; border: 1px dashed var(--line); border-radius: 18px;
-      padding: 28px 16px; text-align: center; color: var(--muted);
-    }
-    .empty-state .empty-icon { width: 46px; height: 46px; border-radius: 14px; background: var(--soft); color: var(--accent); display: grid; place-items: center; margin: 0 auto 10px; }
-    .empty-state strong { display: block; color: var(--text); font-size: 14px; margin-bottom: 4px; }
-    .empty-state p { font-size: 12px; line-height: 1.5; }
-    .jump-top {
-      position: sticky; bottom: 78px; float: right; margin-right: 4px; margin-bottom: -42px; z-index: 6;
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px;
-      border-radius: 99px; background: var(--dark); color: #fff; font-size: 11px; font-weight: 800;
-      box-shadow: 0 8px 20px rgba(0,0,0,.24);
-    }
-    .jump-top[hidden] { display: none; }
-    .hint-strip {
-      margin-top: 10px; padding: 10px 12px; border-radius: 13px;
-      background: color-mix(in srgb, var(--accent) 9%, #fff);
-      border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
-      display: flex; align-items: flex-start; gap: 8px;
-      font-size: 11px; line-height: 1.5; color: var(--muted);
-    }
-    .hint-strip b { color: var(--text); }
-
-    /* Users View */
-    .card {
-      background: #fff; border: 1px solid var(--line); border-radius: 20px;
-      padding: 16px; box-shadow: var(--card-shadow); margin-bottom: 12px;
-    }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; }
-    .card-title { font-size: 14px; font-weight: 800; letter-spacing: -.02em; }
-    .progress-track { width: 100%; height: 7px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 9px 0 12px; }
-    .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s; }
-    .user-list { display: flex; flex-direction: column; gap: 9px; }
-    .user-row {
-      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px;
-      border-radius: 15px; background: var(--field); border: 1px solid var(--line);
-    }
-    .user-avatar-wrap { position: relative; }
-    .user-avatar-wrap .avatar { width: 40px; height: 40px; border-radius: 13px; }
-    .online-dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: #cbd5d1; border: 2px solid #fff; }
-    .online-dot.on { background: #20c978; }
-    .user-info { min-width: 0; }
-    .user-top { display: flex; align-items: center; gap: 6px; }
-    .user-name { font-size: 12.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .user-num { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
-    .user-preview { font-size: 11px; color: var(--muted); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .user-btns { display: flex; align-items: center; gap: 5px; }
-    .u-btn { width: 31px; height: 31px; border-radius: 9px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); color: var(--text); }
-    .u-btn:hover { background: var(--soft); }
-    .u-btn.danger:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
-    .confirm-bar { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 7px; margin-top: 3px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; font-weight: 700; color: #b91c1c; }
-    .confirm-actions { display: flex; gap: 5px; }
-    .confirm-actions button { padding: 5px 9px; border-radius: 7px; font-size: 10px; font-weight: 800; }
-    .confirm-actions .cancel { background: var(--soft); color: var(--text); }
-    .confirm-actions .yes { background: #dc2626; color: #fff; }
-
-    /* Forms & Cards in Controls */
-    .field-label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 7px; }
-    .input, .textarea {
-      width: 100%; border: 1px solid var(--line); border-radius: 12px;
-      background: var(--field); padding: 11px 12px; font-size: 13px; font-weight: 600;
-      outline: none; transition: border .2s, box-shadow .2s;
-    }
-    .input:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); background: #fff; }
-    .pw-field { position: relative; }
-    .pw-field .input { padding-right: 42px; }
-    .pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; color: var(--muted); }
-    .primary-btn {
-      width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 12px 14px; border-radius: 12px; background: var(--accent); color: #fff;
-      font-size: 13px; font-weight: 800; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 26%, transparent);
-      transition: transform .15s, opacity .2s;
-    }
-    .primary-btn:hover { opacity: .94; }
-    .primary-btn:active { transform: scale(.97); }
-    .secondary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 11px; background: var(--soft); color: var(--text); font-size: 12px; font-weight: 800; }
-    .form-msg { font-size: 11px; font-weight: 700; margin-top: 8px; min-height: 0; }
-    .form-msg.error { color: #dc2626; }
-    .form-msg.ok { color: var(--accent); }
-    .form-msg:empty { display: none; }
-    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .theme-card { display: flex; align-items: center; gap: 9px; padding: 10px; border-radius: 13px; background: var(--field); border: 1.5px solid var(--line); text-align: left; transition: border .2s, transform .15s; }
-    .theme-card:active { transform: scale(.97); }
-    .theme-card.active { border-color: var(--accent); background: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 14%, transparent); }
-    .theme-card .swatch { width: 30px; height: 30px; border-radius: 9px; flex: none; }
-    .theme-card strong { display: block; font-size: 12px; font-weight: 800; }
-    .theme-card span { display: block; font-size: 10px; color: var(--muted); font-weight: 600; }
-    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--soft); }
-    .setting-row:last-child { border-bottom: 0; padding-bottom: 0; }
-    .setting-row strong { display: block; font-size: 12.5px; font-weight: 800; }
-    .setting-row p { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
-    .template-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
-    .template-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: var(--field); border: 1px solid var(--line); font-size: 11px; font-weight: 700; }
-    .template-chip .del { color: #ef4444; font-size: 14px; line-height: 1; }
-    .template-add { display: flex; gap: 7px; }
-    .template-add .input { flex: 1; padding: 9px 11px; font-size: 12px; }
-    .template-add button { padding: 0 13px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; }
-
-    /* Bottom navigation */
-    .bottom-nav {
-      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom));
-      width: calc(100% - 24px); max-width: 456px; z-index: 30;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-      padding: 7px; border-radius: 22px; background: rgba(255,255,255,.96);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255,255,255,.85); box-shadow: var(--nav-shadow);
-    }
-    @media (min-width: 560px) { .bottom-nav { bottom: 30px; width: min(440px, calc(100% - 56px)); } }
-    .nav-item {
-      position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 7px 2px; border-radius: 15px; text-decoration: none;
-      font-size: 10px; font-weight: 800; color: var(--muted); transition: background .2s, color .2s;
-    }
-    .nav-item svg { width: 19px; height: 19px; }
-    .nav-item:hover { background: var(--field); }
-    .nav-item.active { background: var(--accent); color: #fff; box-shadow: 0 5px 12px color-mix(in srgb, var(--accent) 28%, transparent); }
-    .nav-badge { position: absolute; top: 2px; right: 13px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; background: #ef4444; color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center; border: 1.5px solid #fff; }
-    .nav-badge:empty, .nav-badge.hidden { display: none; }
-
-    /* Sheets */
-    .sheet-backdrop {
-      position: fixed; inset: 0; z-index: 45; background: rgba(6, 22, 16, .48);
-      backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .25s ease;
-    }
-    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
-    .sheet {
-      position: fixed; left: 50%; bottom: 0; transform: translate(-50%, 105%);
-      width: 100%; max-width: 480px; max-height: 86dvh; z-index: 50;
-      background: #fff; border-radius: 24px 24px 0 0;
-      box-shadow: 0 -15px 50px rgba(0,0,0,.25);
-      display: flex; flex-direction: column; overflow: hidden;
-      transition: transform .3s cubic-bezier(.2, .86, .28, 1);
-    }
-    .sheet.open { transform: translate(-50%, 0); }
-    @media (min-width: 560px) {
-      .sheet { bottom: 22px; border-radius: 24px; max-height: min(760px, calc(100dvh - 44px)); border: 1px solid var(--line); }
-    }
-    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: #d2ddd7; margin: 9px auto 2px; flex: none; }
-    .sheet-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px 12px; border-bottom: 1px solid var(--soft); flex: none; }
-    .sheet-head-info { min-width: 0; flex: 1; }
-    .sheet-head-info strong { display: block; font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sheet-head-info span { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
-    .sheet-close { width: 32px; height: 32px; border-radius: 10px; background: var(--field); color: var(--muted); display: grid; place-items: center; flex: none; font-size: 18px; }
-    .sheet-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
-    .quoted-msg { padding: 10px 12px; border-radius: 10px; background: var(--field); border-left: 3px solid var(--accent); margin-bottom: 13px; }
-    .quoted-msg small { display: block; font-size: 10px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 3px; }
-    .quoted-msg p { font-size: 12.5px; line-height: 1.5; color: var(--text); white-space: pre-wrap; word-break: break-word; }
-    .quick-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin-bottom: 7px; }
-    .quick-list { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 13px; }
-    .quick-chip { padding: 7px 10px; border-radius: 9px; background: var(--field); border: 1px solid var(--line); font-size: 11px; font-weight: 700; color: var(--text); }
-    .quick-chip:hover { background: var(--soft); border-color: var(--accent); }
-    .composer { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--soft); background: #fff; flex: none; }
-    .composer-box { display: flex; align-items: flex-end; gap: 8px; background: var(--field); border: 1px solid var(--line); padding: 6px 6px 6px 12px; border-radius: 15px; }
-    .composer-box:focus-within { border-color: var(--accent); background: #fff; }
-    .composer textarea { flex: 1; border: 0; background: transparent; outline: none; resize: none; max-height: 130px; min-height: 24px; padding: 5px 0; font-size: 13px; line-height: 1.45; }
-    .send-btn { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; transition: transform .15s; }
-    .send-btn:active { transform: scale(.9); }
-    .composer-hint { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10px; color: var(--muted); font-weight: 600; }
-
-    /* Thread bubbles */
-    .thread-feed { display: flex; flex-direction: column; gap: 9px; }
-    .thread-item { max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
-    .thread-item.in { align-self: flex-start; background: var(--bubble-in); border-bottom-left-radius: 4px; }
-    .thread-item.out { align-self: flex-end; background: var(--bubble-out); border-bottom-right-radius: 4px; }
-    .thread-item small { display: block; margin-top: 4px; font-size: 10px; color: var(--muted); font-weight: 600; }
-
-    /* Toast */
-    .toast-wrap { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 70; width: calc(100% - 32px); max-width: 420px; display: flex; flex-direction: column; gap: 7px; pointer-events: none; }
-    .toast {
-      display: flex; align-items: center; gap: 9px; padding: 11px 13px;
-      border-radius: 13px; background: var(--dark); color: #fff;
-      font-size: 12px; font-weight: 700; box-shadow: 0 12px 28px rgba(0,0,0,.22);
-      animation: toastIn .28s ease; pointer-events: auto;
-    }
-    .toast .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: #42e8a0; flex: none; }
-    @keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-
-    @media (max-width: 380px) {
-      .topbar { padding: 11px 12px; }
-      .hero { padding: 12px 12px 0; }
-      main { padding: 12px 12px 102px; }
-      .filter-pill { padding: 6px 9px; font-size: 10px; }
-      .top-pin-info { display: none; }
-      .theme-grid { gap: 6px; }
-    }
-  </style>
+  /* smooth spacing + theme */
+  nav { grid-template-columns: 1fr 1fr; gap: 8px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .top { padding: 14px 20px; gap: 12px; }
+  .hero { padding: 28px 24px 66px; }
+  main { padding: 0 16px; }
+  .card { padding: 22px; margin-bottom: 18px; }
+  .card > :last-child, #error:empty { margin-bottom: 0; }
+  #error:empty { display: none; }
+  body, .top, .hero, .card, input, button, nav, nav a, .tab { transition: background-color .35s, color .35s, border-color .35s; }
+  .pw { position: relative; margin-bottom: 14px; }
+  .pw input { margin: 0; padding-right: 60px; }
+  .pw .eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; background: transparent; font-size: 20px; }
+  .palette { width: 44px; height: 44px; flex: none; padding: 0; margin-left: auto; background: var(--soft); font-size: 20px; }
+  .palette + .owner { flex: none; }
+  .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #fff; padding: 4px 16px 14px; }
+  .themes[hidden] { display: none; }
+  .themes button { padding: 10px 2px; border-radius: 16px; background: var(--field); color: var(--text); border: 2px solid transparent; font-size: 11px; line-height: 1.3; }
+  .themes button[aria-pressed=true] { border-color: var(--accent); }
+  .themes b { display: block; width: 30px; height: 30px; border-radius: 50%; margin: 0 auto 6px; }
+</style>
 </head>
 <body>
-  <div class="leaves" aria-hidden="true">
-    <i style="left:3%;width:30px;height:30px;animation-duration:13s;animation-delay:-2s"></i>
-    <i style="left:14%;width:38px;height:38px;animation-duration:15s;animation-delay:-9s"></i>
-    <i style="left:28%;width:26px;height:26px;animation-duration:12s;animation-delay:-6s"></i>
-    <i style="left:46%;width:34px;height:34px;animation-duration:14s;animation-delay:-11s"></i>
-    <i style="left:64%;width:29px;height:29px;animation-duration:16s;animation-delay:-4s"></i>
-    <i style="left:79%;width:36px;height:36px;animation-duration:13s;animation-delay:-8s"></i>
-    <i style="left:92%;width:26px;height:26px;animation-duration:15s;animation-delay:-3s"></i>
+<div class="leaves" aria-hidden="true"><i style="left:0%;width:39px;height:39px;animation-duration:12.7s;animation-delay:-2.1s"></i><i style="left:5%;width:47px;height:47px;animation-duration:13.0s;animation-delay:-1.0s"></i><i style="left:11%;width:32px;height:32px;animation-duration:15.3s;animation-delay:-7.5s"></i><i style="left:16%;width:49px;height:49px;animation-duration:9.9s;animation-delay:-15.9s"></i><i style="left:21%;width:47px;height:47px;animation-duration:12.3s;animation-delay:-8.8s"></i><i style="left:26%;width:44px;height:44px;animation-duration:13.1s;animation-delay:-2.4s"></i><i style="left:32%;width:36px;height:36px;animation-duration:14.9s;animation-delay:-8.4s"></i><i style="left:37%;width:32px;height:32px;animation-duration:13.4s;animation-delay:-1.0s"></i><i style="left:42%;width:50px;height:50px;animation-duration:8.3s;animation-delay:-12.5s"></i><i style="left:48%;width:40px;height:40px;animation-duration:11.8s;animation-delay:-11.5s"></i><i style="left:53%;width:44px;height:44px;animation-duration:13.7s;animation-delay:-14.7s"></i><i style="left:58%;width:44px;height:44px;animation-duration:13.8s;animation-delay:-9.2s"></i><i style="left:64%;width:36px;height:36px;animation-duration:15.0s;animation-delay:-1.6s"></i><i style="left:69%;width:36px;height:36px;animation-duration:12.0s;animation-delay:-4.1s"></i><i style="left:74%;width:45px;height:45px;animation-duration:14.2s;animation-delay:-13.7s"></i><i style="left:80%;width:45px;height:45px;animation-duration:12.1s;animation-delay:-6.2s"></i><i style="left:85%;width:43px;height:43px;animation-duration:12.3s;animation-delay:-6.5s"></i><i style="left:90%;width:39px;height:39px;animation-duration:15.2s;animation-delay:-10.9s"></i></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><i>🤖</i><div>BLACKED V7<small>WHATSAPP BOT</small></div></div>
+    <button type="button" class="palette" id="palette" aria-label="Change colour">🎨</button>
+    <a class="owner" href="/">Pair</a>
+  </header>
+  <div class="themes" id="themes" hidden>
+    <button type="button" data-set="green"><b style="background:linear-gradient(135deg,var(--accent),var(--dark))"></b>Green</button>
+    <button type="button" data-set="ocean"><b style="background:linear-gradient(135deg,#1a9bd7,#062a44)"></b>Ocean Sky</button>
+    <button type="button" data-set="indigo"><b style="background:linear-gradient(135deg,#6470e0,#141743)"></b>Indigo Mist</button>
+    <button type="button" data-set="violet"><b style="background:linear-gradient(135deg,#9a5ee0,#240d42)"></b>Royal Violet</button>
   </div>
-
-  <aside class="desktop-bg" aria-hidden="true">
-    <div class="badge"><span class="live-dot"></span> BLACKED V7 SYSTEM</div>
-    <h2>Owner Command Center.</h2>
-    <p>Monitor every incoming WhatsApp message in real time. Newest messages stay pinned at the top, ready for an instant reply.</p>
-    <div class="mini-feature"><i>↑</i> Newest messages always on top</div>
-    <div class="mini-feature"><i>↩</i> One-tap admin replies &amp; templates</div>
-    <div class="mini-feature"><i>🎨</i> 4 live colour themes</div>
-  </aside>
-  <aside class="desktop-right" aria-hidden="true">
-    <div class="stat-tile"><strong>↑ Top-Pinned Inbox</strong><span>Fresh incoming WhatsApp messages land right at the top, never buried at the bottom.</span></div>
-    <div class="stat-tile"><strong>↩ Instant Replies</strong><span>Tap Reply on any card or open a full conversation thread to respond immediately.</span></div>
-    <div class="stat-tile"><strong>🔌 Live + Demo Ready</strong><span>Works standalone right now, and connects to your /admin endpoint when deployed.</span></div>
-  </aside>
-
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 3.6 4.2-.8.8 4.2L22 12l-2.6 3 .8 4.2-4.2.8L12 22l-2.4-3.6-4.2.8-.8-4.2L2 12l2.6-3-.8-4.2 4.2-.8L12 2z"/><circle cx="9" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="11" r="1" fill="currentColor" stroke="none"/><path d="M9.5 15c1.4 1.2 3.6 1.2 5 0"/></svg>
-        </div>
-        <div>
-          <div class="brand-title">BLACKED V7</div>
-          <div class="brand-sub">WHATSAPP BOT • OWNER</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <a href="/" class="icon-btn" title="Home" aria-label="Home">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/><path d="M10 21v-7h4v7"/></svg>
-        </a>
-        <button type="button" class="icon-btn" id="paletteBtn" title="Change colour" aria-label="Change colour" aria-expanded="false">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="7.5" cy="7.5" r="1"/><circle cx="6.5" cy="13.5" r="1"/><path d="M12 2a10 10 0 100 20h1.5a2.5 2.5 0 001.8-4.2 1.6 1.6 0 011.2-2.8H18a4 4 0 004-4A10 10 0 0012 2z"/></svg>
-        </button>
-        <button type="button" class="icon-btn" id="authTopBtn" title="Server connection" aria-label="Server connection">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-        </button>
-      </div>
-      <div class="theme-popover" id="themePopover" hidden>
-        <div class="theme-popover-title">Choose theme</div>
-        <button type="button" data-set="green"><span class="theme-swatch" style="background:linear-gradient(135deg,#15be85,#081e17)"></span>Emerald Green <span class="theme-check">✓</span></button>
-        <button type="button" data-set="ocean"><span class="theme-swatch" style="background:linear-gradient(135deg,#21a4e3,#08263e)"></span>Ocean Sky <span class="theme-check">✓</span></button>
-        <button type="button" data-set="indigo"><span class="theme-swatch" style="background:linear-gradient(135deg,#737de9,#171a45)"></span>Indigo Mist <span class="theme-check">✓</span></button>
-        <button type="button" data-set="violet"><span class="theme-swatch" style="background:linear-gradient(135deg,#a462e7,#260f43)"></span>Royal Violet <span class="theme-check">✓</span></button>
-      </div>
-    </header>
-
-    <section class="hero">
-      <div class="hero-panel">
-        <div class="hero-top">
-          <div>
-            <div class="hero-kicker">👑 Owner Panel</div>
-            <h1>Message Control</h1>
-            <div class="hero-owner">OWNER = THRAUSHA MALSHAN</div>
-          </div>
-          <button type="button" class="mode-pill" id="modePill" title="Tap to connect server">
-            <span class="live-dot amber" id="modeDot"></span>
-            <span id="modeLabel">DEMO LIVE</span>
-          </button>
-        </div>
-        <div class="hero-stats">
-          <div class="hero-stat"><strong id="statUnread">0</strong><span>Unread inbox</span></div>
-          <div class="hero-stat"><strong id="statReplied">0</strong><span>Replies sent</span></div>
-          <div class="hero-stat"><strong id="statUsers">0/25</strong><span>Bot users</span></div>
-        </div>
-      </div>
+  <div class="hero">
+    <h1>👑 Owner Panel</h1>
+    <div class="pill">OWNER = THRAUSHA MALSHAN</div>
+  </div>
+  <main>
+    <form class="card" id="form">
+      <label class="field" for="password">Admin password</label>
+      <div class="pw"><input id="password" type="password" required><button type="button" class="eye" aria-label="Show password">👁️</button></div>
+      <button>Users balanna</button>
+      <p id="error"></p>
+    </form>
+    <section class="card">
+      <h2 id="count">Users</h2>
+      <div id="list"></div>
     </section>
+  </main>
+</div>
+<nav style="grid-template-columns: 1fr 1fr">
+  <a href="/"><span>🏠</span>Home</a>
+  <a class="active" href="/admin"><span>👑</span>Owner</a>
+</nav>
+<script>
+  const $ = id => document.getElementById(id)
+  let pw = ''
 
-    <main>
-      <!-- INBOX VIEW -->
-      <section class="view active" id="view-inbox">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Message Inbox</div>
-            <div class="section-sub">Incoming bot messages appear at the top • Tap Reply to answer</div>
-          </div>
-          <button type="button" class="mini-btn accent" id="testMsgBtn" title="Simulate a new incoming message">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            New msg
-          </button>
-        </div>
+  async function call(params) {
+    pw = $('password').value
+    const body = new URLSearchParams({ password: pw, ...params })
+    return (await fetch('/admin', { method: 'POST', body })).json()
+  }
 
-        <div class="inbox-toolbar">
-          <div class="search-wrap">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input id="inboxSearch" type="search" placeholder="Search name, number, or message..." autocomplete="off">
-            <button type="button" class="search-clear" id="clearSearch" aria-label="Clear search" hidden>×</button>
-          </div>
-          <div class="filter-row">
-            <div class="filter-pills">
-              <button type="button" class="filter-pill active" data-filter="all">All</button>
-              <button type="button" class="filter-pill" data-filter="unread">Unread <span id="unreadFilterCount"></span></button>
-              <button type="button" class="filter-pill" data-filter="replied">Replied</button>
-            </div>
-            <span class="top-pin-info"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Newest on top</span>
-          </div>
-        </div>
-
-        <div class="feed-shell">
-          <div class="feed-meta">
-            <span id="feedShowing">Showing 0 messages</span>
-            <label class="live-toggle-inline" title="Automatically receive demo messages at the top">
-              Live feed <button type="button" class="switch on" id="autoLiveSwitch" role="switch" aria-checked="true" aria-label="Toggle live incoming messages"></button>
-            </label>
-          </div>
-          <div class="message-feed" id="messageFeed" aria-live="polite"></div>
-          <button type="button" class="jump-top" id="jumpTopBtn" hidden>↑ Back to newest</button>
-        </div>
-        <div class="hint-strip">
-          <span>💡</span>
-          <span><b>අලුත් messages උඩින්ම පෙනේ.</b> Reply බටන් එක ඔබලා කෙලින්ම admin reply එකක් යවන්න. Live feed එක ඕෆ් කරන්නත් පුළුවන්.</span>
-        </div>
-      </section>
-
-      <!-- USERS VIEW -->
-      <section class="view" id="view-users">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Bot Users</div>
-            <div class="section-sub">View connected WhatsApp numbers &amp; jump into chat</div>
-          </div>
-          <button type="button" class="mini-btn" id="refreshUsersBtn">↻ Refresh</button>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Connected Devices</span>
-            <span class="mono" style="font-size:11px;color:var(--accent);font-weight:500" id="usersRatio">0 / 25</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="usersProgress" style="width:0%"></div></div>
-          <div class="search-wrap" style="margin-bottom:10px">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input id="userSearch" type="search" placeholder="Find user by name or +94..." autocomplete="off">
-          </div>
-          <div class="user-list" id="userList"></div>
-        </div>
-        <div class="card">
-          <div class="card-head" style="margin-bottom:8px"><span class="card-title">🔐 Admin Password</span><span style="font-size:10px;color:var(--muted);font-weight:700">USERS BALANNA</span></div>
-          <form id="usersLoginForm">
-            <label class="field-label" for="usersPassword">Server admin password</label>
-            <div class="pw-field" style="margin-bottom:10px">
-              <input class="input" id="usersPassword" type="password" placeholder="Enter admin password" required>
-              <button type="button" class="pw-eye" data-toggle-pw="usersPassword" aria-label="Show password">👁️</button>
-            </div>
-            <button type="submit" class="primary-btn">Connect &amp; Load Users</button>
-            <p class="form-msg" id="usersLoginMsg"></p>
-          </form>
-        </div>
-      </section>
-
-      <!-- CONTROLS VIEW -->
-      <section class="view" id="view-controls">
-        <div class="section-head">
-          <div>
-            <div class="section-title">Control Center</div>
-            <div class="section-sub">Theme, quick replies &amp; server connection</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><span class="card-title">🎨 Colour Theme</span><span class="section-sub" id="activeThemeName">Emerald Green</span></div>
-          <div class="theme-grid">
-            <button type="button" class="theme-card" data-set="green"><span class="swatch" style="background:linear-gradient(135deg,#15be85,#081e17)"></span><span><strong>Green</strong><span>Classic emerald</span></span></button>
-            <button type="button" class="theme-card" data-set="ocean"><span class="swatch" style="background:linear-gradient(135deg,#21a4e3,#08263e)"></span><span><strong>Ocean Sky</strong><span>Cool blue</span></span></button>
-            <button type="button" class="theme-card" data-set="indigo"><span class="swatch" style="background:linear-gradient(135deg,#737de9,#171a45)"></span><span><strong>Indigo Mist</strong><span>Deep midnight</span></span></button>
-            <button type="button" class="theme-card" data-set="violet"><span class="swatch" style="background:linear-gradient(135deg,#a462e7,#260f43)"></span><span><strong>Royal Violet</strong><span>Plum glow</span></span></button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head"><span class="card-title">⚡ Quick Reply Templates</span></div>
-          <div class="template-chips" id="templatesList"></div>
-          <form class="template-add" id="templateForm">
-            <input class="input" id="newTemplateInput" placeholder="Add a quick reply..." maxlength="120" required>
-            <button type="submit">Add</button>
-          </form>
-        </div>
-        <div class="card">
-          <div class="card-head"><span class="card-title">⚙️ Feed &amp; Demo Settings</span></div>
-          <div class="setting-row">
-            <div><strong>Auto incoming messages</strong><p>Simulate fresh WhatsApp messages appearing at the top</p></div>
-            <button type="button" class="switch on" id="autoDemoSettings" role="switch" aria-checked="true" aria-label="Toggle automatic demo messages"></button>
-          </div>
-          <div class="setting-row">
-            <div><strong>Reset demo conversations</strong><p>Restore the starter messages &amp; users</p></div>
-            <button type="button" class="secondary-btn" id="resetDemoBtn">Reset</button>
-          </div>
-          <div class="setting-row">
-            <div><strong>Disconnect server</strong><p>Return to interactive demo mode</p></div>
-            <button type="button" class="secondary-btn" id="disconnectBtn">Demo mode</button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Main navigation">
-      <a href="/" class="nav-item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 001 1h12a1 1 0 001-1V9.5"/></svg>
-        <span>Home</span>
-      </a>
-      <button type="button" class="nav-item active" data-tab="inbox">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 9 9 0 01-4-.9L3 21l1.9-5.5a8.5 8.5 0 113.1-12.4 8.5 8.5 0 013-2.1 8.5 8.5 0 0110 10.5z"/><path d="M8.5 11.5h7"/></svg>
-        <span>Inbox</span>
-        <span class="nav-badge" id="navUnreadBadge"></span>
-      </button>
-      <button type="button" class="nav-item" data-tab="users">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-        <span>Users</span>
-      </button>
-      <button type="button" class="nav-item" data-tab="controls">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-        <span>Control</span>
-      </button>
-    </nav>
-  </div>
-
-  <!-- Reply Sheet -->
-  <div class="sheet-backdrop" id="sheetBackdrop"></div>
-  <div class="sheet" id="replySheet" role="dialog" aria-modal="true" aria-label="Reply to message">
-    <div class="sheet-handle"></div>
-    <div class="sheet-head">
-      <div class="avatar" id="replyAvatar">KP</div>
-      <div class="sheet-head-info"><strong id="replyTitle">Reply to user</strong><span class="mono" id="replyNumber">+94...</span></div>
-      <button type="button" class="sheet-close" data-close-sheet aria-label="Close">×</button>
-    </div>
-    <div class="sheet-body">
-      <div class="quoted-msg"><small>Incoming message</small><p id="replyQuote"></p></div>
-      <div class="quick-label">Quick replies</div>
-      <div class="quick-list" id="replyQuickList"></div>
-    </div>
-    <form class="composer" id="replyForm">
-      <div class="composer-box">
-        <textarea id="replyInput" rows="1" placeholder="Type your admin reply..." maxlength="2000" required></textarea>
-        <button type="submit" class="send-btn" aria-label="Send reply">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-        </button>
-      </div>
-      <div class="composer-hint"><span>Enter to send • Shift + Enter for new line</span><span id="replyCharCount">0 / 2000</span></div>
-    </form>
-  </div>
-
-  <!-- Thread Sheet -->
-  <div class="sheet" id="threadSheet" role="dialog" aria-modal="true" aria-label="Conversation thread">
-    <div class="sheet-handle"></div>
-    <div class="sheet-head">
-      <div class="avatar" id="threadAvatar">KP</div>
-      <div class="sheet-head-info"><strong id="threadName">User</strong><span class="mono" id="threadNumber">+94...</span></div>
-      <button type="button" class="sheet-close" data-close-sheet aria-label="Close">×</button>
-    </div>
-    <div class="sheet-body">
-      <div class="quick-label" style="display:flex;justify-content:space-between;margin-bottom:9px"><span>Conversation</span><span>Newest at top ↑</span></div>
-      <div class="thread-feed" id="threadFeed"></div>
-    </div>
-    <form class="composer" id="threadForm">
-      <div class="composer-box">
-        <textarea id="threadInput" rows="1" placeholder="Send another reply..." maxlength="2000" required></textarea>
-        <button type="submit" class="send-btn" aria-label="Send reply">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-        </button>
-      </div>
-      <div class="composer-hint"><span>Replies appear here &amp; in Inbox instantly</span><span id="threadCharCount">0 / 2000</span></div>
-    </form>
-  </div>
-
-  <!-- Auth Sheet -->
-  <div class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-label="Connect to server">
-    <div class="sheet-handle"></div>
-    <div class="sheet-head">
-      <div class="avatar" style="color:var(--accent)">🔐</div>
-      <div class="sheet-head-info"><strong>Server Connection</strong><span>BLACKED V7 /admin endpoint</span></div>
-      <button type="button" class="sheet-close" data-close-sheet aria-label="Close">×</button>
-    </div>
-    <div class="sheet-body">
-      <p style="font-size:12.5px;line-height:1.6;color:var(--muted);margin-bottom:14px" id="authStatusText">Demo mode is active. Enter your admin password below to load live users &amp; sync messages from your server's <span class="mono">/admin</span> route.</p>
-      <form id="authForm">
-        <label class="field-label" for="authPassword">Admin password</label>
-        <div class="pw-field" style="margin-bottom:12px">
-          <input class="input" id="authPassword" type="password" placeholder="Enter password" required>
-          <button type="button" class="pw-eye" data-toggle-pw="authPassword" aria-label="Show password">👁️</button>
-        </div>
-        <button type="submit" class="primary-btn">Connect to /admin</button>
-        <p class="form-msg" id="authMsg"></p>
-      </form>
-      <button type="button" class="secondary-btn" id="stayDemoBtn" style="width:100%;margin-top:8px">Continue in interactive demo mode</button>
-    </div>
-  </div>
-
-  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
-
-  <script>
-    (() => {
-      'use strict'
-
-      const $ = id => document.getElementById(id)
-      const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
-      const cleanNum = n => String(n || '').replace(/[^\d]/g, '')
-      const formatNum = n => {
-        const digits = cleanNum(n)
-        if (digits.startsWith('94') && digits.length > 9) return '+' + digits.slice(0, 2) + ' ' + digits.slice(2, 6) + ' ' + digits.slice(6)
-        if (digits.length > 8) return '+' + digits
-        return String(n || '+94')
+  async function load(remove) {
+    $('error').textContent = ''
+    try {
+      const data = await call(remove ? { remove } : {})
+      if (data.error) {
+        $('error').textContent = data.error
+        return
       }
-      const initials = name => {
-        const words = String(name || 'U').trim().split(/\s+/)
-        return ((words[0]?.[0] || '') + (words[1]?.[0] || words[0]?.[1] || '')).toUpperCase() || 'U'
-      }
-      const relTime = ts => {
-        const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000))
-        if (diff < 45) return 'Just now'
-        if (diff < 3600) return Math.floor(diff / 60) + 'm ago'
-        if (diff < 86400) return Math.floor(diff / 3600) + 'h ago'
-        return Math.floor(diff / 86400) + 'd ago'
-      }
-      const clockTime = ts => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-
-      const STORAGE_KEYS = {
-        messages: 'blacked-v7-inbox-v2',
-        users: 'blacked-v7-users-v2',
-        templates: 'blacked-v7-templates-v2'
-      }
-
-      const getInitialMessages = () => {
-        const now = Date.now()
-        const m = 60 * 1000
-        return [
-          { id: 'm1', number: '94774128890', name: 'Kasun Perera', text: 'Hello bot, mage order status eka check karanna puluvnada? 😊', createdAt: now - 1 * m, unread: true, replies: [] },
-          { id: 'm2', number: '94718942210', name: 'Nimal Silva', text: 'Black & White app eka download link eka ewanna.', createdAt: now - 4 * m, unread: true, replies: [] },
-          { id: 'm3', number: '94765581042', name: 'Sahan Jayawardena', text: 'Owner karunakara mata reply karanna, payment eka kiyanawa.', createdAt: now - 9 * m, unread: false, replies: [{ text: 'Hi Sahan! Payment confirmation eka check karalaa dennam 👍', at: now - 7 * m }] },
-          { id: 'm4', number: '94779034411', name: 'Dilan Fernando', text: '/start', createdAt: now - 14 * m, unread: false, replies: [{ text: 'Welcome to BLACKED V7! Send /help to see available bot commands 🤖', at: now - 13 * m }] },
-          { id: 'm5', number: '94723417809', name: 'Ruwan Kumara', text: 'Bot ekata group eke add karanna puluvnada? Mata instructions ekak ewanna.', createdAt: now - 26 * m, unread: true, replies: [] },
-          { id: 'm6', number: '94756209918', name: 'Ashan Wickramasinghe', text: 'ආයුබෝවන්! මට උදව් ටිකක් ඕනේ.', createdAt: now - 41 * m, unread: false, replies: [{ text: 'ආයුබෝවන්! මොකක්ද උදව් ඕනේ කරන්නේ? කියන්න 😊', at: now - 37 * m }] },
-          { id: 'm7', number: '94781195540', name: 'Tharindu Kotuwegoda', text: 'Link expired why? Link eka again ewanna.', createdAt: now - 62 * m, unread: true, replies: [] }
-        ]
-      }
-      const getInitialUsers = () => {
-        const now = Date.now()
-        const m = 60 * 1000
-        return [
-          { number: '94774128890', name: 'Kasun Perera', connected: true, lastSeen: now - 1 * m, lastMsg: 'Hello bot, mage order status eka check karanna puluvnada? 😊' },
-          { number: '94718942210', name: 'Nimal Silva', connected: true, lastSeen: now - 4 * m, lastMsg: 'Black & White app eka download link eka ewanna.' },
-          { number: '94765581042', name: 'Sahan Jayawardena', connected: true, lastSeen: now - 7 * m, lastMsg: 'Payment eka gana vitarai! 🙏' },
-          { number: '94779034411', name: 'Dilan Fernando', connected: true, lastSeen: now - 13 * m, lastMsg: '/help' },
-          { number: '94723417809', name: 'Ruwan Kumara', connected: true, lastSeen: now - 26 * m, lastMsg: 'Bot ekata group eke add karanna puluvnada?' },
-          { number: '94756209918', name: 'Ashan Wickramasinghe', connected: true, lastSeen: now - 37 * m, lastMsg: 'Thank you! 😊' },
-          { number: '94781195540', name: 'Tharindu Kotuwegoda', connected: false, lastSeen: now - 62 * m, lastMsg: 'Link expired why?' },
-          { number: '94712488931', name: 'Chaminda Rathnayake', connected: true, lastSeen: now - 125 * m, lastMsg: '/status' },
-          { number: '94700321776', name: 'Isuru Maduranga', connected: false, lastSeen: now - 280 * m, lastMsg: 'Ok thanks' }
-        ]
-      }
-      const defaultTemplates = ['👍 Received! Will check and get back to you shortly.', 'Processing your request now ⏳', 'Please send your order / account number.', 'Thank you for contacting BLACKED V7! 🤖']
-
-      const safeLoad = (key, fallback) => {
-        try {
-          const raw = localStorage.getItem(key)
-          if (!raw) return fallback
-          const parsed = JSON.parse(raw)
-          return Array.isArray(parsed) ? parsed : fallback
-        } catch { return fallback }
-      }
-      const safeSave = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)) } catch {} }
-
-      const demoIncomingPool = [
-        { number: '94765412340', name: 'Chathura Bandara', text: 'Hey! Is this new message showing right at the top? 🚀' },
-        { number: '94712209876', name: 'Suresh Kumar', text: 'අලුත් message එකක්. Owner reply එකක් එවන්නකෝ!' },
-        { number: '94768893321', name: 'Pradeep Kumara', text: '/balance — mage balance eka kiyanna.' },
-        { number: '94725124409', name: 'Nuwan Perera', text: 'Hello! Need help connecting BLACKED V7 to my WhatsApp group.', photo: '' },
-        { number: '94774128890', name: 'Kasun Perera', text: 'Any update on my order? 🙏' },
-        { number: '94799045112', name: 'Roshan Fernando', text: 'Can I get the latest bot commands list please?' },
-        { number: '94781477230', name: 'Malith Jayasuriya', text: 'බොට් එක වැඩ කරනවද? Test එකක් දාන්න.' }
-      ]
-
-      const state = {
-        mode: 'demo', // 'demo' | 'live'
-        serverPassword: '',
-        maxUsers: 25,
-        activeTab: 'inbox',
-        filter: 'all',
-        search: '',
-        userSearch: '',
-        autoDemo: true,
-        autoPoll: true,
-        demoCursor: 0,
-        messages: safeLoad(STORAGE_KEYS.messages, getInitialMessages()).sort((a, b) => b.createdAt - a.createdAt),
-        users: safeLoad(STORAGE_KEYS.users, getInitialUsers()),
-        templates: safeLoad(STORAGE_KEYS.templates, defaultTemplates),
-        replyId: null,
-        threadNumber: null,
-        confirmingRemove: null,
-        pollTimer: null,
-        demoTimer: null
-      }
-
-      const icon = {
-        reply: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 00-4-4H4"/></svg>',
-        thread: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>',
-        copy: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>',
-        chat: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5 9 9 0 01-4-.9L3 21l1.9-5.5a8.5 8.5 0 113.1-12.4 8.5 8.5 0 013-2.1 8.5 8.5 0 0110 10.5z"/></svg>',
-        trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
-        check: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
-      }
-
-      function showToast(text) {
-        const wrap = $('toastWrap')
-        const el = document.createElement('div')
-        el.className = 'toast'
-        el.innerHTML = `<span class="toast-dot"></span><span>${esc(text)}</span>`
-        wrap.appendChild(el)
-        setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-8px)'; el.style.transition = 'all .25s'; setTimeout(() => el.remove(), 260) }, 3200)
-      }
-
-      function setTheme(name) {
-        if (!['green', 'ocean', 'indigo', 'violet'].includes(name)) return
-        document.documentElement.dataset.theme = name
-        try { localStorage.setItem('theme', name) } catch {}
-        const names = { green: 'Emerald Green', ocean: 'Ocean Sky', indigo: 'Indigo Mist', violet: 'Royal Violet' }
-        $('activeThemeName').textContent = names[name]
-        document.querySelectorAll('[data-set]').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.set === name))
-        document.querySelectorAll('.theme-card').forEach(card => card.classList.toggle('active', card.dataset.set === name))
-        const themeMeta = document.querySelector('meta[name=theme-color]')
-        const colors = { green: '#079468', ocean: '#087ab7', indigo: '#4a55c7', violet: '#7a3ec2' }
-        if (themeMeta) themeMeta.content = colors[name]
-      }
-
-      function renderStats() {
-        const unread = state.messages.filter(m => m.unread).length
-        const replied = state.messages.reduce((sum, m) => sum + (m.replies?.length || 0), 0)
-        const online = state.users.filter(u => u.connected).length
-        $('statUnread').textContent = unread
-        $('statReplied').textContent = replied
-        $('statUsers').textContent = `${online}/${state.maxUsers}`
-        $('unreadFilterCount').textContent = unread ? `(${unread})` : ''
-        const badge = $('navUnreadBadge')
-        badge.textContent = unread > 9 ? '9+' : unread
-        badge.classList.toggle('hidden', unread === 0)
-        const isLive = state.mode === 'live'
-        $('modeLabel').textContent = isLive ? 'SERVER LIVE' : 'DEMO LIVE'
-        $('modeDot').classList.toggle('amber', !isLive)
-        $('authTopBtn').classList.toggle('on', isLive)
-        $('testMsgBtn').innerHTML = isLive
-          ? '<span>↻</span> Sync now'
-          : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg> New msg'
-        $('testMsgBtn').title = isLive ? 'Sync messages from /admin now' : 'Simulate a new incoming message at the top'
-      }
-
-      function avatarHtml(name, photo, extraClass = '') {
-        if (photo && /^(https?:\/\/|data:image\/)/i.test(photo)) {
-          return `<div class="avatar ${extraClass}"><img src="${esc(photo)}" alt="" loading="lazy" onerror="this.remove()"></div>`
-        }
-        return `<div class="avatar ${extraClass}">${esc(initials(name))}</div>`
-      }
-
-      function setSheetAvatar(id, name, photo) {
-        const el = $(id)
-        if (!el) return
-        if (photo && /^(https?:\/\/|data:image\/)/i.test(photo)) {
-          el.innerHTML = `<img src="${esc(photo)}" alt="" onerror="this.remove()">`
+      $('count').textContent = 'Users ' + data.users.length + ' (limit ' + data.max + ')'
+      $('list').replaceChildren(...data.users.map(u => {
+        const row = document.createElement('div')
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px'
+        const name = document.createElement('span')
+        name.style.cssText = 'display:flex;align-items:center;gap:8px'
+        const avatar = document.createElement('div')
+        avatar.style.cssText = 'width:28px;height:28px;border-radius:50%;background:var(--soft);flex:none;overflow:hidden;display:grid;place-items:center;font-size:13px'
+        if (u.photo) {
+          const img = document.createElement('img')
+          img.src = u.photo
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover'
+          avatar.appendChild(img)
         } else {
-          el.textContent = initials(name)
+          avatar.textContent = '👤'
         }
-      }
-
-      function findUser(number) {
-        return state.users.find(u => cleanNum(u.number) === cleanNum(number))
-      }
-
-      function renderInbox(scrollTop = false, highlightId = null) {
-        const feed = $('messageFeed')
-        const q = state.search.trim().toLowerCase()
-        const filtered = [...state.messages]
-          .sort((a, b) => b.createdAt - a.createdAt)
-          .filter(m => {
-            if (state.filter === 'unread' && !m.unread) return false
-            if (state.filter === 'replied' && !(m.replies && m.replies.length)) return false
-            if (!q) return true
-            const hay = `${m.name || ''} ${m.number || ''} ${m.text || ''} ${(m.replies || []).map(r => r.text).join(' ')}`.toLowerCase()
-            return hay.includes(q)
-          })
-
-        $('feedShowing').innerHTML = `Showing <b>${filtered.length}</b> of ${state.messages.length} • <b>Newest first</b>`
-        if (!filtered.length) {
-          const emptyHint = q ? 'Try a different name, number, or keyword.' : state.filter === 'unread' ? 'All caught up! No unread messages.' : state.mode === 'live' ? 'Tap “Sync now” to fetch messages from your server.' : 'Tap “New msg” to test a live incoming message.'
-          feed.innerHTML = `<div class="empty-state"><div class="empty-icon">💬</div><strong>No messages found</strong><p>${emptyHint}</p></div>`
-          $('jumpTopBtn').hidden = true
-          return
-        }
-
-        feed.innerHTML = filtered.map(m => {
-          const user = findUser(m.number)
-          const name = m.name || user?.name || formatNum(m.number)
-          const replies = Array.isArray(m.replies) ? m.replies : []
-          const lastReply = replies[replies.length - 1]
-          const cardClass = `${m.unread ? 'unread' : replies.length ? 'replied' : ''} ${highlightId === m.id ? 'just-arrived' : ''}`
-          return `
-            <article class="msg-card ${cardClass}" data-id="${esc(m.id)}">
-              <div class="msg-header">
-                ${avatarHtml(name, user?.photo)}
-                <div class="msg-sender">
-                  <div class="msg-name-row">
-                    <span class="msg-name">${esc(name)}</span>
-                    ${m.unread ? '<span class="new-tag">NEW</span>' : replies.length ? `<span style="font-size:10px;font-weight:800;color:var(--accent)">✓ Replied</span>` : ''}
-                  </div>
-                  <div class="msg-number mono">${esc(formatNum(m.number))}</div>
-                </div>
-                <div class="msg-time">${esc(relTime(m.createdAt))}</div>
-              </div>
-              <div class="bubble-in" data-action="read" data-id="${esc(m.id)}" title="Tap to mark as read">${esc(m.text)}</div>
-              ${lastReply ? `<div class="reply-stack"><div class="bubble-out">${esc(lastReply.text)}<div class="reply-meta"><span>Owner reply${replies.length > 1 ? ` • +${replies.length - 1} more` : ''}</span><span class="sent-check">${icon.check} Delivered</span></div></div></div>` : ''}
-              <div class="msg-actions">
-                <button type="button" class="action-pill reply" data-action="reply" data-id="${esc(m.id)}">${icon.reply} Reply</button>
-                <button type="button" class="action-pill soft" data-action="thread" data-number="${esc(m.number)}">${icon.thread} ${replies.length ? `Thread (${replies.length})` : 'Thread'}</button>
-                <button type="button" class="action-pill copy" data-action="copy" data-number="${esc(cleanNum(m.number))}" aria-label="Copy number" title="Copy number">${icon.copy}</button>
-              </div>
-            </article>`
-        }).join('')
-
-        $('jumpTopBtn').hidden = feed.scrollTop < 130
-        if (scrollTop) {
-          requestAnimationFrame(() => { feed.scrollTop = 0; $('jumpTopBtn').hidden = true })
-        }
-      }
-
-      function renderUsers() {
-        const list = $('userList')
-        const online = state.users.filter(u => u.connected).length
-        $('usersRatio').textContent = `${online} online / ${state.users.length} total`
-        $('usersProgress').style.width = `${Math.min(100, (state.users.length / Math.max(1, state.maxUsers)) * 100)}%`
-        const q = state.userSearch.trim().toLowerCase()
-        const users = [...state.users].sort((a, b) => Number(Boolean(b.connected)) - Number(Boolean(a.connected)) || (b.lastSeen || 0) - (a.lastSeen || 0))
-          .filter(u => !q || `${u.name || ''} ${u.number || ''}`.toLowerCase().includes(q))
-        if (!users.length) {
-          list.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><strong>No users found</strong><p>Try another search or refresh from server.</p></div>'
-          return
-        }
-        list.innerHTML = users.map(u => {
-          const num = cleanNum(u.number)
-          const lastMsg = state.messages.find(m => cleanNum(m.number) === num)
-          const preview = lastMsg ? lastMsg.text : u.lastMsg || 'No message yet'
-          const confirming = state.confirmingRemove === num
-          return `
-            <div class="user-row">
-              <div class="user-avatar-wrap">
-                ${avatarHtml(u.name || formatNum(u.number), u.photo)}
-                <span class="online-dot ${u.connected ? 'on' : ''}"></span>
-              </div>
-              <div class="user-info">
-                <div class="user-top"><span class="user-name">${esc(u.name || 'WhatsApp User')}</span><span style="font-size:9px;font-weight:800;color:${u.connected ? '#15a866' : 'var(--muted)'}">${u.connected ? 'ONLINE' : 'OFFLINE'}</span></div>
-                <div class="user-num mono">${esc(formatNum(u.number))}</div>
-                <div class="user-preview">${esc(preview)}</div>
-              </div>
-              <div class="user-btns">
-                <button type="button" class="u-btn" data-user-chat="${esc(num)}" title="Open chat" aria-label="Open chat">${icon.chat}</button>
-                <button type="button" class="u-btn danger" data-user-remove="${esc(num)}" title="Remove user" aria-label="Remove user">${icon.trash}</button>
-              </div>
-              ${confirming ? `<div class="confirm-bar"><span>Remove ${esc(formatNum(u.number))}?</span><div class="confirm-actions"><button type="button" class="cancel" data-cancel-remove>Cancel</button><button type="button" class="yes" data-confirm-remove="${esc(num)}">Remove</button></div></div>` : ''}
-            </div>`
-        }).join('')
-      }
-
-      function renderTemplates() {
-        const wrap = $('templatesList')
-        if (!state.templates.length) {
-          wrap.innerHTML = '<span style="font-size:11px;color:var(--muted)">No templates yet. Add one below.</span>'
-          return
-        }
-        wrap.innerHTML = state.templates.map((t, i) => `<span class="template-chip"><span>${esc(t)}</span><button type="button" class="del" data-del-template="${i}" aria-label="Delete template">×</button></span>`).join('')
-      }
-
-      function renderAll(options = {}) {
-        renderStats()
-        renderInbox(Boolean(options.scrollTop), options.highlightId || null)
-        renderUsers()
-        renderTemplates()
-        if (state.replyId) renderReplyQuickList()
-        if (state.threadNumber) renderThread()
-      }
-
-      function receiveMessage(data, highlight = true) {
-        const number = cleanNum(data.number)
-        if (!number) return
-        const existingUser = findUser(number)
-        const name = (data.name || existingUser?.name || formatNum(number)).trim()
-        const msg = {
-          id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-          number,
-          name,
-          text: String(data.text || '').trim() || '(Media message)',
-          createdAt: Date.now(),
-          unread: true,
-          replies: []
-        }
-        state.messages.unshift(msg)
-        if (existingUser) {
-          existingUser.lastSeen = msg.createdAt
-          existingUser.lastMsg = msg.text
-          if (!existingUser.connected) existingUser.connected = true
-        } else {
-          state.users.unshift({ number, name, connected: true, lastSeen: msg.createdAt, lastMsg: msg.text })
-        }
-        safeSave(STORAGE_KEYS.messages, state.messages)
-        safeSave(STORAGE_KEYS.users, state.users)
-        renderAll({ scrollTop: highlight, highlightId: highlight ? msg.id : null })
-        showToast(`New message at top • ${name}`)
-      }
-
-      function nextDemoMessage() {
-        const item = demoIncomingPool[state.demoCursor % demoIncomingPool.length]
-        state.demoCursor++
-        return { ...item, text: item.text }
-      }
-
-      function startDemoTimer() {
-        clearInterval(state.demoTimer)
-        state.demoTimer = setInterval(() => {
-          if (state.mode === 'demo' && state.autoDemo) receiveMessage(nextDemoMessage(), true)
-        }, 22000)
-      }
-
-      function syncAutoSwitches() {
-        const active = state.mode === 'live' ? state.autoPoll : state.autoDemo
-        const sw1 = $('autoLiveSwitch')
-        const sw2 = $('autoDemoSettings')
-        sw1.classList.toggle('on', active)
-        sw1.setAttribute('aria-checked', String(active))
-        sw2.classList.toggle('on', active)
-        sw2.setAttribute('aria-checked', String(active))
-      }
-
-      function switchTab(tab) {
-        state.activeTab = tab
-        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab))
-        document.querySelectorAll('.nav-item[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab))
-        if (tab === 'users') renderUsers()
-        if (tab === 'inbox') requestAnimationFrame(() => { $('messageFeed').scrollTop = 0 })
-      }
-
-      let openSheetEl = null
-      function openSheet(el) {
-        document.querySelectorAll('.sheet.open').forEach(s => s.classList.remove('open'))
-        $('sheetBackdrop').classList.add('open')
-        el.classList.add('open')
-        openSheetEl = el
-      }
-      function closeSheets() {
-        document.querySelectorAll('.sheet.open').forEach(s => s.classList.remove('open'))
-        $('sheetBackdrop').classList.remove('open')
-        openSheetEl = null
-        state.replyId = null
-        state.threadNumber = null
-      }
-
-      function renderReplyQuickList() {
-        const wrap = $('replyQuickList')
-        wrap.innerHTML = state.templates.map((t, i) => `<button type="button" class="quick-chip" data-pick-template="${i}">${esc(t.length > 44 ? t.slice(0, 43) + '…' : t)}</button>`).join('')
-      }
-
-      function openReplySheet(id) {
-        const m = state.messages.find(x => x.id === id)
-        if (!m) return
-        state.replyId = id
-        const u = findUser(m.number)
-        const name = m.name || u?.name || formatNum(m.number)
-        setSheetAvatar('replyAvatar', name, u?.photo)
-        $('replyTitle').textContent = name
-        $('replyNumber').textContent = formatNum(m.number)
-        $('replyQuote').textContent = m.text
-        $('replyInput').value = ''
-        $('replyCharCount').textContent = '0 / 2000'
-        renderReplyQuickList()
-        openSheet($('replySheet'))
-        setTimeout(() => $('replyInput').focus(), 280)
-      }
-
-      function openThreadSheet(number) {
-        const num = cleanNum(number)
-        if (!num) return
-        state.threadNumber = num
-        const msgs = state.messages.filter(m => cleanNum(m.number) === num).sort((a, b) => b.createdAt - a.createdAt)
-        const u = findUser(num)
-        const name = msgs[0]?.name || u?.name || formatNum(num)
-        setSheetAvatar('threadAvatar', name, u?.photo)
-        $('threadName').textContent = name
-        $('threadNumber').textContent = formatNum(num)
-        $('threadInput').value = ''
-        $('threadCharCount').textContent = '0 / 2000'
-        renderThread()
-        openSheet($('threadSheet'))
-      }
-
-      function renderThread() {
-        const num = cleanNum(state.threadNumber)
-        if (!num) return
-        const msgs = state.messages.filter(m => cleanNum(m.number) === num).sort((a, b) => b.createdAt - a.createdAt)
-        const entries = []
-        msgs.forEach(m => {
-          entries.push({ kind: 'in', text: m.text, at: m.createdAt })
-          ;(m.replies || []).forEach(r => entries.push({ kind: 'out', text: r.text, at: r.at }))
-        })
-        entries.sort((a, b) => b.at - a.at)
-        $('threadFeed').innerHTML = entries.length
-          ? entries.map(e => `<div class="thread-item ${e.kind}">${esc(e.text)}<small>${e.kind === 'out' ? 'You • ' : 'User • '}${esc(clockTime(e.at))}</small></div>`).join('')
-          : '<div class="empty-state"><p>Start the conversation by sending a reply below.</p></div>'
-      }
-
-      async function dispatchReply(number, text, messageId = null) {
-        if (state.mode !== 'live' || !state.serverPassword) return
-        try {
-          const body = new URLSearchParams({ password: state.serverPassword, action: 'reply', to: cleanNum(number), number: cleanNum(number), reply: text, message: text, id: messageId || '' })
-          await fetch('/admin', { method: 'POST', body })
-        } catch {}
-      }
-
-      function attachReply(messageId, text) {
-        const m = state.messages.find(x => x.id === messageId)
-        if (!m) return
-        if (!Array.isArray(m.replies)) m.replies = []
-        m.replies.push({ text, at: Date.now() })
-        m.unread = false
-        const u = findUser(m.number)
-        if (u) { u.lastSeen = Date.now(); u.lastMsg = 'You: ' + text }
-        safeSave(STORAGE_KEYS.messages, state.messages)
-        safeSave(STORAGE_KEYS.users, state.users)
-        renderAll({ scrollTop: false })
-        showToast(`Reply sent to ${m.name || formatNum(m.number)}`)
-        dispatchReply(m.number, text, m.id)
-      }
-
-      async function removeUser(number) {
-        const num = cleanNum(number)
-        state.users = state.users.filter(u => cleanNum(u.number) !== num)
-        state.confirmingRemove = null
-        if (state.mode === 'live' && state.serverPassword) {
-          try {
-            const body = new URLSearchParams({ password: state.serverPassword, remove: num })
-            await fetch('/admin', { method: 'POST', body })
-          } catch {}
-        }
-        safeSave(STORAGE_KEYS.users, state.users)
-        renderAll()
-        showToast(`Removed +${num}`)
-      }
-
-      // Server connection (supports original POST /admin contract)
-      async function connectServer(password) {
-        const msgEl = $('authMsg')
-        const usersMsgEl = $('usersLoginMsg')
-        msgEl.className = 'form-msg'
-        usersMsgEl.className = 'form-msg'
-        msgEl.textContent = 'Connecting...'
-        usersMsgEl.textContent = 'Connecting...'
-        try {
-          const body = new URLSearchParams({ password })
-          const res = await fetch('/admin', { method: 'POST', headers: { 'Accept': 'application/json' }, body })
-          const ct = res.headers.get('content-type') || ''
-          if (!ct.includes('json')) throw new Error('Server did not return JSON')
-          const data = await res.json()
-          if (!data || data.error || !Array.isArray(data.users)) throw new Error(data?.error || 'Invalid response or password')
-          state.mode = 'live'
-          state.serverPassword = password
-          state.messages = []
-          safeSave(STORAGE_KEYS.messages, state.messages)
-          state.users = data.users.map(u => ({ number: cleanNum(u.number), name: u.name || '', connected: Boolean(u.connected), photo: u.photo || '' }))
-          state.maxUsers = Number(data.max) || 25
-          clearInterval(state.demoTimer)
-          clearInterval(state.pollTimer)
-          if (state.autoPoll) state.pollTimer = setInterval(pollServer, 6000)
-          safeSave(STORAGE_KEYS.users, state.users)
-          $('authStatusText').textContent = `Connected to live /admin server. Syncing users and messages automatically every 6 seconds.`
-          $('authPassword').value = ''
-          $('usersPassword').value = ''
-          msgEl.textContent = 'Connected to server!'
-          msgEl.classList.add('ok')
-          usersMsgEl.textContent = `Loaded ${state.users.length} user(s) from server.`
-          usersMsgEl.classList.add('ok')
-          syncAutoSwitches()
-          closeSheets()
-          renderAll({ scrollTop: true })
-          showToast('Connected to BLACKED V7 server')
-          pollServer()
-        } catch (err) {
-          const text = `Could not connect to /admin (${err.message || 'not available'}). Interactive demo mode stays active.`
-          msgEl.textContent = text
-          msgEl.classList.add('error')
-          usersMsgEl.textContent = text
-          usersMsgEl.classList.add('error')
-        }
-      }
-
-      async function pollServer() {
-        if (state.mode !== 'live' || !state.serverPassword) return
-        try {
-          const body = new URLSearchParams({ password: state.serverPassword, action: 'messages' })
-          const res = await fetch('/admin', { method: 'POST', headers: { 'Accept': 'application/json' }, body })
-          const ct = res.headers.get('content-type') || ''
-          if (!ct.includes('json')) return
-          const data = await res.json()
-          if (data && Array.isArray(data.users)) {
-            state.users = data.users.map(u => ({ number: cleanNum(u.number), name: u.name || '', connected: Boolean(u.connected), photo: u.photo || '' }))
-            state.maxUsers = Number(data.max) || state.maxUsers
-            safeSave(STORAGE_KEYS.users, state.users)
-          }
-          if (data && Array.isArray(data.messages)) {
-            const known = new Set(state.messages.map(m => String(m.id)))
-            let added = false
-            data.messages.slice().reverse().forEach(item => {
-              const id = String(item.id || `${cleanNum(item.number)}-${item.createdAt || item.time || Math.random()}`)
-              if (!known.has(id)) {
-                state.messages.unshift({ id, number: cleanNum(item.number || item.to || item.from), name: item.name || '', text: String(item.text || item.message || ''), createdAt: Number(item.createdAt || item.time) || Date.now(), unread: item.unread !== false, replies: Array.isArray(item.replies) ? item.replies : [] })
-                added = true
-              }
-            })
-            if (added) {
-              state.messages.sort((a, b) => b.createdAt - a.createdAt)
-              safeSave(STORAGE_KEYS.messages, state.messages)
-              renderAll({ scrollTop: true, highlightId: state.messages[0]?.id })
-              showToast('New server message pinned at top')
-            } else {
-              renderStats(); renderUsers()
-            }
-          }
-        } catch {}
-      }
-
-      // Event bindings
-      document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)))
-
-      $('messageFeed').addEventListener('click', e => {
-        const btn = e.target.closest('[data-action]')
-        if (!btn) return
-        const action = btn.dataset.action
-        if (action === 'read') {
-          const msg = state.messages.find(m => m.id === btn.dataset.id)
-          if (msg && msg.unread) {
-            msg.unread = false
-            safeSave(STORAGE_KEYS.messages, state.messages)
-            renderAll({ scrollTop: false })
-          }
-          return
-        }
-        if (action === 'reply') openReplySheet(btn.dataset.id)
-        if (action === 'thread') openThreadSheet(btn.dataset.number)
-        if (action === 'copy') {
-          navigator.clipboard?.writeText('+' + btn.dataset.number).then(() => showToast('Copied +' + btn.dataset.number)).catch(() => showToast('+' + btn.dataset.number))
-        }
-      })
-
-      $('messageFeed').addEventListener('scroll', () => {
-        $('jumpTopBtn').hidden = $('messageFeed').scrollTop < 130
-      })
-      $('jumpTopBtn').addEventListener('click', () => { $('messageFeed').scrollTo({ top: 0, behavior: 'smooth' }) })
-
-      $('inboxSearch').addEventListener('input', e => {
-        state.search = e.target.value
-        $('clearSearch').hidden = !state.search
-        renderInbox(true)
-      })
-      $('clearSearch').addEventListener('click', () => { $('inboxSearch').value = ''; state.search = ''; $('clearSearch').hidden = true; renderInbox(true) })
-
-      document.querySelectorAll('.filter-pill').forEach(btn => btn.addEventListener('click', () => {
-        state.filter = btn.dataset.filter
-        document.querySelectorAll('.filter-pill').forEach(b => b.classList.toggle('active', b === btn))
-        renderInbox(true)
+        const label = document.createElement('span')
+        label.textContent = (u.connected ? '🟢 +' : '🔴 +') + u.number + (u.name ? ' \u2022 ' + u.name : '')
+        name.append(avatar, label)
+        const button = document.createElement('button')
+        button.textContent = 'Remove'
+        button.className = 'ghost'
+        button.style.cssText = 'width:auto;padding:8px 14px'
+        button.onclick = () => confirm('+' + u.number + ' ain karanawada?') && load(u.number)
+        row.append(name, button)
+        return row
       }))
+    } catch {
+      $('error').textContent = 'Server ekata connect wenna bari una'
+    }
+  }
 
-      $('testMsgBtn').addEventListener('click', () => {
-        if (state.mode === 'live') {
-          pollServer()
-          showToast('Checking server for new messages...')
-        } else {
-          state.autoDemo = false
-          clearInterval(state.demoTimer)
-          syncAutoSwitches()
-          receiveMessage(nextDemoMessage(), true)
-        }
-      })
-
-      function toggleAutoDemo() {
-        if (state.mode === 'live') {
-          state.autoPoll = !state.autoPoll
-          clearInterval(state.pollTimer)
-          if (state.autoPoll) state.pollTimer = setInterval(pollServer, 6000)
-          showToast(state.autoPoll ? 'Live server sync ON' : 'Live server sync paused')
-        } else {
-          state.autoDemo = !state.autoDemo
-          if (state.autoDemo) startDemoTimer()
-          else clearInterval(state.demoTimer)
-          showToast(state.autoDemo ? 'Live demo incoming messages ON' : 'Live demo incoming messages paused')
-        }
-        syncAutoSwitches()
-      }
-      $('autoLiveSwitch').addEventListener('click', toggleAutoDemo)
-      $('autoDemoSettings').addEventListener('click', toggleAutoDemo)
-
-      $('userList').addEventListener('click', e => {
-        const chat = e.target.closest('[data-user-chat]')
-        if (chat) { openThreadSheet(chat.dataset.userChat); return }
-        const rem = e.target.closest('[data-user-remove]')
-        if (rem) { state.confirmingRemove = rem.dataset.userRemove; renderUsers(); return }
-        if (e.target.closest('[data-cancel-remove]')) { state.confirmingRemove = null; renderUsers(); return }
-        const yes = e.target.closest('[data-confirm-remove]')
-        if (yes) removeUser(yes.dataset.confirmRemove)
-      })
-
-      $('userSearch').addEventListener('input', e => { state.userSearch = e.target.value; renderUsers() })
-      $('refreshUsersBtn').addEventListener('click', () => {
-        if (state.mode === 'live') pollServer()
-        else { renderUsers(); showToast('Users list refreshed') }
-      })
-
-      // Reply sheet events
-      $('replyQuickList').addEventListener('click', e => {
-        const chip = e.target.closest('[data-pick-template]')
-        if (!chip) return
-        $('replyInput').value = state.templates[Number(chip.dataset.pickTemplate)] || ''
-        $('replyInput').dispatchEvent(new Event('input'))
-        $('replyInput').focus()
-      })
-      function autoSize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 130) + 'px' }
-      $('replyInput').addEventListener('input', e => { autoSize(e.target); $('replyCharCount').textContent = `${e.target.value.length} / 2000` })
-      $('replyInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('replyForm').requestSubmit() } })
-      $('replyForm').addEventListener('submit', e => {
-        e.preventDefault()
-        const text = $('replyInput').value.trim()
-        if (!text || !state.replyId) return
-        const id = state.replyId
-        closeSheets()
-        attachReply(id, text)
-      })
-
-      $('threadInput').addEventListener('input', e => { autoSize(e.target); $('threadCharCount').textContent = `${e.target.value.length} / 2000` })
-      $('threadInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('threadForm').requestSubmit() } })
-      $('threadForm').addEventListener('submit', e => {
-        e.preventDefault()
-        const text = $('threadInput').value.trim()
-        const num = cleanNum(state.threadNumber)
-        if (!text || !num) return
-        const target = state.messages.find(m => cleanNum(m.number) === num)
-        if (target) attachReply(target.id, text)
-        else {
-          const created = { id: 'm-' + Date.now(), number: num, name: findUser(num)?.name || formatNum(num), text: '(Conversation started by owner)', createdAt: Date.now(), unread: false, replies: [{ text, at: Date.now() }] }
-          state.messages.unshift(created)
-          safeSave(STORAGE_KEYS.messages, state.messages)
-          renderAll({ scrollTop: true })
-          dispatchReply(num, text, created.id)
-          showToast('Reply sent')
-        }
-        $('threadInput').value = ''
-        autoSize($('threadInput'))
-        $('threadCharCount').textContent = '0 / 2000'
-      })
-
-      // Sheet open/close
-      $('sheetBackdrop').addEventListener('click', closeSheets)
-      document.querySelectorAll('[data-close-sheet]').forEach(btn => btn.addEventListener('click', closeSheets))
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeSheets(); $('themePopover').hidden = true; $('paletteBtn').setAttribute('aria-expanded', 'false') } })
-
-      // Password visibility toggles
-      document.querySelectorAll('[data-toggle-pw]').forEach(btn => btn.addEventListener('click', () => {
-        const input = $(btn.dataset.togglePw)
-        const show = input.type === 'password'
-        input.type = show ? 'text' : 'password'
-        btn.textContent = show ? '🙈' : '👁️'
-      }))
-
-      // Auth
-      function openAuthSheet() {
-        $('themePopover').hidden = true
-        if (state.mode === 'live') $('authStatusText').textContent = `Connected to /admin as admin. User list & server messages sync every 6 seconds.`
-        else $('authStatusText').textContent = `Demo mode is active. Enter your admin password to connect to your server's /admin endpoint.`
-        $('authMsg').textContent = ''
-        openSheet($('authSheet'))
-        setTimeout(() => $('authPassword').focus(), 260)
-      }
-      $('authTopBtn').addEventListener('click', openAuthSheet)
-      $('modePill').addEventListener('click', openAuthSheet)
-      $('stayDemoBtn').addEventListener('click', closeSheets)
-      $('authForm').addEventListener('submit', e => { e.preventDefault(); connectServer($('authPassword').value.trim()) })
-      $('usersLoginForm').addEventListener('submit', e => { e.preventDefault(); connectServer($('usersPassword').value.trim()) })
-
-      // Theme switcher
-      $('paletteBtn').addEventListener('click', () => {
-        const pop = $('themePopover')
-        pop.hidden = !pop.hidden
-        $('paletteBtn').setAttribute('aria-expanded', String(!pop.hidden))
-      })
-      document.querySelectorAll('[data-set]').forEach(btn => btn.addEventListener('click', () => {
-        setTheme(btn.dataset.set)
-        $('themePopover').hidden = true
-        $('paletteBtn').setAttribute('aria-expanded', 'false')
-        showToast(`Theme: ${btn.textContent.trim().replace('✓', '').trim()}`)
-      }))
-      document.addEventListener('click', e => {
-        if (!$('paletteBtn').contains(e.target) && !$('themePopover').contains(e.target)) {
-          $('themePopover').hidden = true
-          $('paletteBtn').setAttribute('aria-expanded', 'false')
-        }
-      })
-
-      // Templates
-      $('templateForm').addEventListener('submit', e => {
-        e.preventDefault()
-        const val = $('newTemplateInput').value.trim()
-        if (!val) return
-        state.templates.push(val)
-        safeSave(STORAGE_KEYS.templates, state.templates)
-        $('newTemplateInput').value = ''
-        renderTemplates()
-        showToast('Quick reply added')
-      })
-      $('templatesList').addEventListener('click', e => {
-        const btn = e.target.closest('[data-del-template]')
-        if (!btn) return
-        state.templates.splice(Number(btn.dataset.delTemplate), 1)
-        safeSave(STORAGE_KEYS.templates, state.templates)
-        renderTemplates()
-      })
-
-      // Demo settings
-      $('resetDemoBtn').addEventListener('click', () => {
-        state.messages = getInitialMessages()
-        state.users = getInitialUsers()
-        state.demoCursor = 0
-        safeSave(STORAGE_KEYS.messages, state.messages)
-        safeSave(STORAGE_KEYS.users, state.users)
-        renderAll({ scrollTop: true })
-        showToast('Demo messages & users restored')
-      })
-      $('disconnectBtn').addEventListener('click', () => {
-        clearInterval(state.pollTimer)
-        state.mode = 'demo'
-        state.serverPassword = ''
-        if (!state.messages.length) {
-          state.messages = getInitialMessages()
-          state.users = getInitialUsers()
-          safeSave(STORAGE_KEYS.messages, state.messages)
-          safeSave(STORAGE_KEYS.users, state.users)
-        }
-        syncAutoSwitches()
-        if (state.autoDemo) startDemoTimer()
-        renderAll({ scrollTop: true })
-        showToast('Switched to interactive demo mode')
-      })
-
-      // Init
-      setTheme(document.documentElement.dataset.theme || 'green')
-      syncAutoSwitches()
-      renderAll({ scrollTop: true })
-      startDemoTimer()
-    })()
-  </script>
+  $('form').addEventListener('submit', e => {
+    e.preventDefault()
+    load()
+  })
+</script>
+<script>
+  document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
+    const input = b.previousElementSibling
+    const show = input.type === 'password'
+    input.type = show ? 'text' : 'password'
+    b.textContent = show ? '🙈' : '👁️'
+    b.setAttribute('aria-label', show ? 'Hide password' : 'Show password')
+  })
+  const bar = document.getElementById('themes')
+  const mark = () => bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === (document.documentElement.dataset.theme || 'green')))
+  document.getElementById('palette').onclick = () => { bar.hidden = !bar.hidden }
+  bar.querySelectorAll('button').forEach(b => b.onclick = () => {
+    document.documentElement.dataset.theme = b.dataset.set
+    try { localStorage.setItem('theme', b.dataset.set) } catch {}
+    mark()
+    bar.hidden = true
+  })
+  mark()
+</script>
 </body>
 </html>
