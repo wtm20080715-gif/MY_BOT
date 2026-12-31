@@ -25,9 +25,9 @@ const clearAuth = () => rm(AUTH_DIR, { recursive: true, force: true })
 // ---------- Popup menu ----------
 const menu = {
   list: {
-    title: '🤖 MY BOT',
-    body: 'Ayubowan! 👋 Pahala button eka obala command ekak thoranna.',
-    footer: 'MY BOT',
+    title: '🤖 BLACKED V7',
+    body: 'WELCOME 👋 Pahala button eka obala command ekak thoranna.',
+    footer: 'BLACKED V7',
     buttonText: '📋 Menu eka balanna',
     sections: [
       {
