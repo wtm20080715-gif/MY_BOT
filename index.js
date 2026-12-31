@@ -1,6 +1,10 @@
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
-import { readdir, readFile, mkdir, rename, rm } from 'node:fs/promises'
+import { readdir, readFile, mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { createHash, timingSafeEqual, randomUUID } from 'node:crypto'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers, getInteractiveResponse } from '@whiskeysockets/baileys'
 import * as baileys from '@whiskeysockets/baileys'
@@ -25,6 +29,12 @@ if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
 
 const sessions = new Map() // number -> session
 const LOG_LIMIT = 50
+const MAX_SECONDS = 600 // download karana video/gee eke uparima diga (10 min)
+const MAX_MB = 60 // uparima file size
+const MAX_DOWNLOADS = 2 // ekawara karana downloads gana
+const YTDLP = process.env.YTDLP_PATH || 'yt-dlp'
+const execFileAsync = promisify(execFile)
+let downloads = 0
 
 function logMessage(session, from, text) {
   if (!text) return
@@ -48,11 +58,94 @@ const menu = {
           { id: '.ping', title: '🏓 Ping', description: 'Bot wada da balanna' },
           { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
           { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
+          { id: '.play', title: '🎵 Play', description: 'Youtube eken gee ekak download karanna' },
+          { id: '.yt', title: '▶️ YouTube', description: 'Youtube video ekak download karanna' },
+          { id: '.fb', title: '📘 Facebook', description: 'Facebook video ekak download karanna' },
           { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
           { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
         ]
       }
     ]
+  }
+}
+
+// ---------- Downloader (.yt / .fb / .play) ----------
+const YT_HOST = /^((www|m|music)\.)?youtube\.com$|^youtu\.be$/
+const FB_HOST = /^((www|m|web)\.)?facebook\.com$|^fb\.watch$/
+
+function isLink(value, host) {
+  try {
+    const url = new URL(value)
+    return /^https?:$/.test(url.protocol) && host.test(url.hostname)
+  } catch {
+    return false
+  }
+}
+
+function cleanName(s) {
+  return String(s || 'audio').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 60) || 'audio'
+}
+
+const USAGE = {
+  '.yt': '.yt <youtube link>',
+  '.ytdl': '.ytdl <youtube link>',
+  '.fb': '.fb <facebook video link>',
+  '.play': '.play <gee nama ho youtube link>'
+}
+
+async function downloadCommand(sock, chat, msg, command, query) {
+  if (!query) throw new Error('Mehema danna: ' + USAGE[command])
+
+  let target = query
+  if (command === '.play') {
+    if (!isLink(query, YT_HOST)) target = 'ytsearch1:' + query
+  } else if (!isLink(query, command === '.fb' ? FB_HOST : YT_HOST)) {
+    throw new Error('Link eka waradiyi. Mehema danna: ' + USAGE[command])
+  }
+
+  if (downloads >= MAX_DOWNLOADS) throw new Error('Dan downloads wadiyi. Tikakin aye try karanna.')
+  downloads++
+  let dir
+
+  try {
+    dir = await mkdtemp(join(tmpdir(), 'dl-'))
+    const audio = command === '.play'
+    const format = audio
+      ? ['-f', 'ba/b', '-x', '--audio-format', 'm4a']
+      : ['-f', 'bv*+ba/b', '-S', 'vcodec:h264,res:720,acodec:aac', '--merge-output-format', 'mp4', '--remux-video', 'mp4']
+
+    let stdout
+    try {
+      ;({ stdout } = await execFileAsync(YTDLP, [
+        '--js-runtimes', 'node',
+        '--no-playlist',
+        '--no-warnings',
+        '--match-filters', '!is_live & duration<=?' + MAX_SECONDS,
+        '--max-filesize', MAX_MB + 'M',
+        ...format,
+        '-o', join(dir, 'media.%(ext)s'),
+        '--no-simulate',
+        '--print', 'after_move:title',
+        '--', target
+      ], { timeout: 180000 }))
+    } catch (err) {
+      console.error('yt-dlp error:', err.stderr || err.message)
+      if (err.code === 'ENOENT') throw new Error('Server eke yt-dlp install karala naha')
+      throw new Error('Download karanna bari una. Video eka public da kiyala balanna.')
+    }
+
+    const file = join(dir, audio ? 'media.m4a' : 'media.mp4')
+    const info = await stat(file).catch(() => null)
+    if (!info) throw new Error('Video eka ganna bari una. Diga/size eka wadi wenna puluwan (minit 10, ' + MAX_MB + 'MB)')
+    if (info.size > MAX_MB * 1024 * 1024) throw new Error('File eka loku wadiyi (' + MAX_MB + 'MB)')
+
+    const title = stdout.trim().split('\n').pop() || 'download'
+    await sock.sendMessage(chat, audio
+      ? { audio: { url: file }, mimetype: 'audio/mp4', fileName: cleanName(title) + '.m4a' }
+      : { video: { url: file }, mimetype: 'video/mp4', caption: title }, { quoted: msg })
+  } finally {
+    downloads--
+    if (dir) await rm(dir, { recursive: true, force: true })
   }
 }
 
@@ -172,9 +265,9 @@ async function handle(number, sock, msg) {
   if (chat === 'status@broadcast') return
 
   const selected = getInteractiveResponse(msg)?.id
-  const text = (selected || msg.message.conversation || msg.message.extendedTextMessage?.text || '')
-    .trim()
-    .toLowerCase()
+  // Link wala capital/simple akuru wenas karanna bari, e nisa raw eka thiyaganna
+  const raw = (selected || msg.message.conversation || msg.message.extendedTextMessage?.text || '').trim()
+  const text = raw.toLowerCase()
 
   const own = msg.key.fromMe
   const session = sessions.get(number)
@@ -186,6 +279,17 @@ async function handle(number, sock, msg) {
   if (text === '.ping') return reply('pong 🏓')
   if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
   if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
+
+  const download = raw.match(/^(\.(?:yt|ytdl|fb|play))(?:\s+([\s\S]+))?$/i)
+  if (download) {
+    try {
+      await downloadCommand(sock, chat, msg, download[1].toLowerCase(), (download[2] || '').trim())
+    } catch (err) {
+      console.error('Download error:', err.message)
+      await reply('❌ ' + err.message)
+    }
+    return
+  }
 
   if (text === '.pair') return reply('🔗 *BLACKED V7 Pair Site*\n' + PAIR_URL + '\n\nPair karanna invite code ekak ona. Owner gen ganna.')
 
