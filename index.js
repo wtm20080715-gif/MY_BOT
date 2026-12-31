@@ -340,6 +340,16 @@ http.createServer((req, res) => {
     return json(res, 200, { connected: !!mine?.connected })
   }
 
+  // Admin page ekata password eka nathuwa yanna bari
+  if (url.pathname === '/admin') {
+    const [type, value = ''] = (req.headers.authorization || '').split(' ')
+    const password = Buffer.from(value, 'base64').toString().replace(/^[^:]*:/, '')
+    if (type !== 'Basic' || !adminOk(password)) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Owner"', 'Content-Type': 'text/plain' })
+      return res.end('Password ona')
+    }
+  }
+
   const page = pages[url.pathname]
   res.writeHead(page ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' })
   res.end(page || 'Not found')
