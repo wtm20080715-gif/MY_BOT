@@ -56,7 +56,9 @@ async function startBot() {
     auth: state,
     logger: pino({ level: 'silent' }),
     browser: Browsers.macOS('Chrome'),
-    markOnlineOnConnect: false
+    markOnlineOnConnect: false,
+     shouldSyncHistoryMessage: () => false
+    
   })
 
   sock.ev.on('creds.update', saveCreds)
