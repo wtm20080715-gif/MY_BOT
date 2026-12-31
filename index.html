@@ -1,150 +1,376 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BLACKED V7 Pairing</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body { font-family: system-ui, sans-serif; background: #eef6f2; color: #10261d; padding-bottom: 100px; }
-  .wrap { max-width: 460px; margin: 0 auto; }
-  .top { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 14px 18px; }
-  .brand { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 19px; }
-  .brand i { font-style: normal; width: 44px; height: 44px; border-radius: 14px; background: #07130f; display: grid; place-items: center; }
-  .brand small { display: block; font-size: 11px; letter-spacing: 3px; color: #678577; }
-  .owner { background: #0b8f62; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; }
-  .hero { background: linear-gradient(150deg, #0b8f62, #07130f); color: #fff; padding: 24px 20px 64px; }
-  h1 { font-size: 27px; margin-bottom: 8px; }
-  .pill { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .9; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #f5b942; }
-  .dot.on { background: #2ee891; box-shadow: 0 0 10px #2ee891; }
-  main { margin-top: -38px; padding: 0 16px; }
-  .card { background: #fff; border-radius: 22px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 28px #0b3f2a18; }
-  .tab { background: #0b8f62; color: #fff; text-align: center; padding: 12px; border-radius: 14px; font-weight: 700; margin-bottom: 18px; }
-  .field { display: block; font-size: 14px; font-weight: 600; margin-bottom: 7px; }
-  input { width: 100%; padding: 16px; margin-bottom: 14px; border-radius: 14px; border: 1px solid #cfe3da; background: #f5faf8; font-size: 17px; outline: none; color: inherit; }
-  input:focus { border-color: #0b8f62; }
-  .consent { display: flex; gap: 10px; font-size: 13px; line-height: 1.6; color: #4d6b5f; margin-bottom: 16px; }
-  .consent input { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: #0b8f62; }
-  button { width: 100%; padding: 16px; border: 0; border-radius: 99px; background: #0b8f62; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
-  button:disabled { opacity: .5; }
-  #error { color: #c62f2f; text-align: center; margin-top: 12px; font-size: 14px; }
-  #result { display: none; text-align: center; margin-top: 18px; }
-  #code { font: 700 32px ui-monospace, monospace; letter-spacing: 4px; margin: 8px 0 12px; }
-  .ghost { background: #e3f1eb; color: #10261d; }
-  .list { padding: 4px 20px; }
-  .row { display: flex; gap: 14px; padding: 18px 0; border-bottom: 1px solid #e3eeea; }
-  .row:last-child { border: 0; }
-  .row i { font-style: normal; flex: none; width: 48px; height: 48px; border-radius: 14px; background: #e3f1eb; display: grid; place-items: center; font-size: 22px; }
-  .row p { font-size: 14px; color: #5b776b; margin-top: 4px; line-height: 1.5; }
-  h2 { font-size: 17px; margin-bottom: 10px; }
-  ol { padding-left: 20px; line-height: 2; font-size: 14px; color: #4d6b5f; }
-  section { scroll-margin-top: 16px; }
-  nav { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 436px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-radius: 30px; padding: 8px; box-shadow: 0 6px 30px #0b3f2a33; }
-  nav a { text-align: center; text-decoration: none; color: #4d6b5f; font-size: 12px; padding: 8px 0; border-radius: 20px; }
-  nav a span { display: block; font-size: 20px; }
-  nav a.active { background: #0b8f62; color: #fff; }
-  .leaves { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
-  .leaves i { position: absolute; top: -50px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2318a558' d='M50 70 L47.5 69.4 L46.7 70.0 L45.1 69.1 L44.5 70.2 L42.8 69.2 L42.3 70.5 L40.6 69.5 L40.2 71.1 L38.4 70.0 L38.1 71.7 L36.4 70.8 L36.0 72.5 L34.4 71.9 L34.0 73.5 L32.5 73.2 L32.1 74.6 L30.7 74.8 L30.2 75.9 L29.1 76.8 L31.6 77.4 L30.5 76.9 L34.0 77.7 L32.8 76.8 L36.3 77.6 L35.0 76.6 L38.5 77.3 L37.2 76.2 L40.6 76.8 L39.3 75.6 L42.7 76.0 L41.4 74.9 L44.7 74.9 L43.5 74.1 L46.5 73.6 L45.4 73.1 L48.3 72.0 L47.4 71.9ZM50 70 L47.3 66.7 L45.7 66.8 L44.3 64.1 L42.6 65.0 L41.3 62.0 L39.3 63.3 L38.0 60.2 L36.0 61.9 L34.7 58.9 L32.5 60.8 L31.2 58.0 L29.1 59.9 L27.6 57.5 L25.5 59.3 L23.8 57.5 L21.8 58.9 L19.9 57.8 L18.1 58.7 L15.8 58.9 L18.5 62.2 L17.5 60.4 L21.4 64.7 L20.7 62.4 L24.5 66.9 L23.9 64.3 L27.7 68.7 L27.1 65.8 L31.1 70.0 L30.5 67.2 L34.6 70.9 L33.9 68.3 L38.2 71.4 L37.4 69.1 L42.0 71.4 L41.0 69.7 L45.9 71.1 L44.7 70.1ZM50 70 L49.6 64.3 L47.9 63.2 L48.5 59.2 L45.9 58.7 L46.9 54.5 L43.7 54.4 L44.8 50.1 L41.2 50.3 L42.2 46.0 L38.4 46.4 L39.1 42.3 L35.3 42.7 L35.6 38.9 L31.9 39.2 L31.6 35.9 L28.3 35.9 L27.1 33.3 L24.4 32.8 L21.8 31.2 L22.1 36.8 L22.5 34.2 L23.3 41.9 L24.3 38.9 L24.9 46.7 L26.3 43.3 L27.0 51.1 L28.6 47.6 L29.6 55.2 L31.1 51.7 L32.7 58.9 L34.0 55.5 L36.2 62.2 L37.1 59.2 L40.2 65.2 L40.5 62.6 L44.7 67.9 L44.2 65.9ZM50 70 L53.9 63.8 L52.9 61.3 L56.6 57.6 L54.3 55.1 L58.5 51.4 L55.2 48.9 L59.7 45.2 L55.7 42.7 L60.1 39.0 L55.8 36.5 L59.7 32.8 L55.4 30.3 L58.5 26.6 L54.5 24.1 L56.6 20.4 L53.2 17.9 L53.9 14.2 L51.5 11.7 L50.0 8.0 L46.1 14.2 L48.5 11.7 L43.4 20.4 L46.8 17.9 L41.5 26.6 L45.5 24.1 L40.3 32.8 L44.6 30.3 L39.9 39.0 L44.2 36.5 L40.3 45.2 L44.3 42.7 L41.5 51.4 L44.8 48.9 L43.4 57.6 L45.7 55.1 L46.1 63.8 L47.1 61.3ZM50 70 L55.3 67.9 L55.8 65.9 L59.8 65.2 L59.5 62.6 L63.8 62.2 L62.9 59.2 L67.3 58.9 L66.0 55.5 L70.4 55.2 L68.9 51.7 L73.0 51.1 L71.4 47.6 L75.1 46.7 L73.7 43.3 L76.7 41.9 L75.7 38.9 L77.9 36.8 L77.5 34.2 L78.2 31.2 L72.9 33.3 L75.6 32.8 L68.4 35.9 L71.7 35.9 L64.4 38.9 L68.1 39.2 L60.9 42.3 L64.7 42.7 L57.8 46.0 L61.6 46.4 L55.2 50.1 L58.8 50.3 L53.1 54.5 L56.3 54.4 L51.5 59.2 L54.1 58.7 L50.4 64.3 L52.1 63.2ZM50 70 L54.1 71.1 L55.3 70.1 L58.0 71.4 L59.0 69.7 L61.8 71.4 L62.6 69.1 L65.4 70.9 L66.1 68.3 L68.9 70.0 L69.5 67.2 L72.3 68.7 L72.9 65.8 L75.5 66.9 L76.1 64.3 L78.6 64.7 L79.3 62.4 L81.5 62.2 L82.5 60.4 L84.2 58.9 L80.1 57.8 L81.9 58.7 L76.2 57.5 L78.2 58.9 L72.4 57.5 L74.5 59.3 L68.8 58.0 L70.9 59.9 L65.3 58.9 L67.5 60.8 L62.0 60.2 L64.0 61.9 L58.7 62.0 L60.7 63.3 L55.7 64.1 L57.4 65.0 L52.7 66.7 L54.3 66.8ZM50 70 L51.7 72.0 L52.6 71.9 L53.5 73.6 L54.6 73.1 L55.3 74.9 L56.5 74.1 L57.3 76.0 L58.6 74.9 L59.4 76.8 L60.7 75.6 L61.5 77.3 L62.8 76.2 L63.7 77.6 L65.0 76.6 L66.0 77.7 L67.2 76.8 L68.4 77.4 L69.5 76.9 L70.9 76.8 L69.3 74.8 L69.8 75.9 L67.5 73.2 L67.9 74.6 L65.6 71.9 L66.0 73.5 L63.6 70.8 L64.0 72.5 L61.6 70.0 L61.9 71.7 L59.4 69.5 L59.8 71.1 L57.2 69.2 L57.7 70.5 L54.9 69.1 L55.5 70.2 L52.5 69.4 L53.3 70.0Z'/%3E%3Cpath stroke='%2318a558' stroke-width='3' d='M50 68V96'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .6; animation: fall linear infinite; }
-  @keyframes fall {
-    0% { transform: translate(0, 0) rotate(0); }
-    50% { transform: translate(40px, 55vh) rotate(180deg); }
-    100% { transform: translate(-25px, 115vh) rotate(360deg); }
-  }
-  @media (prefers-reduced-motion: reduce) { .leaves { display: none; } }
-  nav { grid-template-columns: 1fr 1fr; }
-</style>
-</head>
-<body>
-<div class="leaves" aria-hidden="true"><i style="left:0%;width:39px;height:39px;animation-duration:12.7s;animation-delay:-2.1s"></i><i style="left:5%;width:47px;height:47px;animation-duration:13.0s;animation-delay:-1.0s"></i><i style="left:11%;width:32px;height:32px;animation-duration:15.3s;animation-delay:-7.5s"></i><i style="left:16%;width:49px;height:49px;animation-duration:9.9s;animation-delay:-15.9s"></i><i style="left:21%;width:47px;height:47px;animation-duration:12.3s;animation-delay:-8.8s"></i><i style="left:26%;width:44px;height:44px;animation-duration:13.1s;animation-delay:-2.4s"></i><i style="left:32%;width:36px;height:36px;animation-duration:14.9s;animation-delay:-8.4s"></i><i style="left:37%;width:32px;height:32px;animation-duration:13.4s;animation-delay:-1.0s"></i><i style="left:42%;width:50px;height:50px;animation-duration:8.3s;animation-delay:-12.5s"></i><i style="left:48%;width:40px;height:40px;animation-duration:11.8s;animation-delay:-11.5s"></i><i style="left:53%;width:44px;height:44px;animation-duration:13.7s;animation-delay:-14.7s"></i><i style="left:58%;width:44px;height:44px;animation-duration:13.8s;animation-delay:-9.2s"></i><i style="left:64%;width:36px;height:36px;animation-duration:15.0s;animation-delay:-1.6s"></i><i style="left:69%;width:36px;height:36px;animation-duration:12.0s;animation-delay:-4.1s"></i><i style="left:74%;width:45px;height:45px;animation-duration:14.2s;animation-delay:-13.7s"></i><i style="left:80%;width:45px;height:45px;animation-duration:12.1s;animation-delay:-6.2s"></i><i style="left:85%;width:43px;height:43px;animation-duration:12.3s;animation-delay:-6.5s"></i><i style="left:90%;width:39px;height:39px;animation-duration:15.2s;animation-delay:-10.9s"></i></div>
-<div class="wrap">
-  <header class="top">
-    <div class="brand"><i>🤖</i><div>BLACKED V7<small>WHATSAPP BOT</small></div></div>
-  </header>
-  <div class="hero" id="home">
-    <h1>BLACKED V7 PAIR</h1>
-    <div class="pill"><i class="dot" id="dot"></i><span id="status">OWNER = THRAUSHA MALSHAN</span></div>
-  </div>
-  <main>
-    <form class="card" id="form">
-      <div class="tab">&lt;/&gt; Pair Code</div>
-      <label class="field" for="number">WhatsApp number (9471xxxxxxx ho 071xxxxxxx)</label>
-      <input id="number" type="tel" placeholder="94712345678" required>
-      <label class="field" for="invite">Invite code (owner gen ganna)</label>
-      <input id="invite" type="password" placeholder="••••••" required>
-      <label class="consent">
-        <input id="consent" type="checkbox" required>
-        <span><b>Confirm:</b> Server owner ta mage WhatsApp account ekata access thiyena bawa danagena ekanga wenawa.</span>
-      </label>
-      <button id="submit">Get Pairing Code</button>
-      <p id="error"></p>
-      <div id="result">
-        <p>Oyage pairing code eka</p>
-        <div id="code"></div>
-        <button type="button" class="ghost" id="copy">📋 Copy code</button>
-      </div>
-    </form>
+import http from 'node:http'
+import { readFileSync } from 'node:fs'
+import { readdir, readFile, mkdir, rename, rm } from 'node:fs/promises'
+import { createHash, timingSafeEqual, randomUUID } from 'node:crypto'
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers, getInteractiveResponse } from '@whiskeysockets/baileys'
+import * as baileys from '@whiskeysockets/baileys'
+import pino from 'pino'
 
-    <section class="card" id="help">
-      <h2>🤖 BLACKED V7</h2>
-      <p style="margin-bottom:12px">Contact: <b>+{{CONTACT}}</b></p>
-      <a href="https://wa.me/{{CONTACT}}" style="display:block;text-align:center;padding:14px;border-radius:99px;background:#0b8f62;color:#fff;text-decoration:none;font-weight:700">💬 WhatsApp message ekak danna</a>
-    </section>
-  </main>
-</div>
-<nav>
-  <a class="active" href="#home"><span>🏠</span>Home</a>
-  <a href="#help"><span>❓</span>Help</a>
-</nav>
-<script>
-  const $ = id => document.getElementById(id)
-  let timer
+const PORT = process.env.PORT || 3000
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
+const INVITE_CODE = process.env.INVITE_CODE || ''
+const PAIR_URL = process.env.PAIR_URL || 'https://2eagf0g9v2xq-production-fsc13ox8.us-central1.suga.run'
+const AUTH_DIR = process.env.AUTH_DIR || './auth'
+const MAX_USERS = Number(process.env.MAX_USERS) || 3
 
-  $('form').addEventListener('submit', async e => {
-    e.preventDefault()
-    clearInterval(timer)
-    $('submit').disabled = true
-    $('submit').textContent = 'Code eka gannawa...'
-    $('error').textContent = ''
-    $('result').style.display = 'none'
-    try {
-      const res = await fetch('/pair', {
-        method: 'POST',
-        body: new URLSearchParams({ number: $('number').value, invite: $('invite').value, consent: $('consent').checked ? 'yes' : '' })
-      })
-      const data = await res.json()
-      if (data.code) {
-        $('code').textContent = data.code
-        $('copy').textContent = '📋 Copy code'
-        $('result').style.display = 'block'
-        $('status').textContent = 'Code eka WhatsApp eke gahanna'
-        timer = setInterval(async () => {
-          const s = await (await fetch('/status?ticket=' + data.ticket)).json()
-          if (!s.connected) return
-          clearInterval(timer)
-          $('status').textContent = 'Connected ✅'
-          $('dot').className = 'dot on'
-          $('result').style.display = 'none'
-        }, 3000)
-      } else {
-        $('error').textContent = data.error
+const toNumber = v => String(v || '').replace(/\D/g, '').replace(/^0(?=\d{9}$)/, '94')
+const OWNER = toNumber(process.env.OWNER_NUMBER)
+// Help eke pennana number eka (CONTACT_NUMBER nathnam OWNER_NUMBER)
+const CONTACT = toNumber(process.env.CONTACT_NUMBER) || OWNER
+
+if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
+  console.error('ADMIN_PASSWORD (8+), INVITE_CODE (6+), OWNER_NUMBER set karanna.')
+  process.exit(1)
+}
+
+const sessions = new Map() // number -> session
+const LOG_LIMIT = 50
+
+function logMessage(session, from, text) {
+  if (!text) return
+  session.log ??= []
+  session.log.push({ from, text, time: Date.now() })
+  if (session.log.length > LOG_LIMIT) session.log.shift()
+}
+const dirOf = number => AUTH_DIR + '/' + number
+
+// ---------- Popup menu ----------
+const menu = {
+  list: {
+    title: '🤖 BLACKED V7',
+    body: 'WELLCOME 👋 Pahala button eka obala command ekak thoranna.',
+    footer: 'BLACKED V7',
+    buttonText: '📋 Menu eka balanna',
+    sections: [
+      {
+        title: 'Commands',
+        rows: [
+          { id: '.ping', title: '🏓 Ping', description: 'Bot wada da balanna' },
+          { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
+          { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
+          { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
+          { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
+        ]
       }
+    ]
+  }
+}
+
+// ---------- Sessions ----------
+async function removeSession(number) {
+  const session = sessions.get(number)
+  sessions.delete(number)
+  if (session?.sock) {
+    try {
+      await session.sock.logout()
     } catch {
-      $('error').textContent = 'Server ekata connect wenna bari una'
+      session.sock.end(undefined)
     }
-    $('submit').disabled = false
-    $('submit').textContent = 'Get Pairing Code'
+  }
+  await rm(dirOf(number), { recursive: true, force: true })
+}
+
+async function notifyOwner(text) {
+  const owner = sessions.get(OWNER)
+  if (!owner?.connected) return
+  try {
+    await owner.sock.sendMessage(OWNER + '@s.whatsapp.net', { text })
+  } catch (err) {
+    console.error('Notify error:', err.message)
+  }
+}
+
+async function connect(number, session) {
+  const { state, saveCreds } = await useMultiFileAuthState(dirOf(number))
+  if (sessions.get(number) !== session) return
+
+  const sock = makeWASocket({
+    auth: state,
+    logger: pino({ level: 'silent' }),
+    browser: Browsers.macOS('Chrome'),
+    markOnlineOnConnect: false,
+    shouldSyncHistoryMessage: () => false
+  })
+  session.sock = sock
+  sock.ev.on('creds.update', saveCreds)
+
+  sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
+    if (sessions.get(number) !== session) return
+
+    if (qr) session.onReady?.()
+
+    if (connection === 'open') {
+      // Wena number ekakin link karala nam ain karanawa
+      if (sock.user.id.split(':')[0].split('@')[0] !== number) return removeSession(number)
+
+      session.connected = true
+      console.log('Connected:', number.slice(-4))
+      if (session.isNew) {
+        session.isNew = false
+        notifyOwner('✅ Aluth user kenek pair una: +' + number)
+      }
+    }
+
+    if (connection === 'close') {
+      session.connected = false
+      const code = lastDisconnect?.error?.output?.statusCode
+      console.log('Closed:', number.slice(-4), code)
+
+      const unpaired = !state.creds.account && code !== DisconnectReason.restartRequired
+      if (unpaired || code === DisconnectReason.loggedOut) {
+        sessions.delete(number)
+        await rm(dirOf(number), { recursive: true, force: true })
+        return
+      }
+      if (code === DisconnectReason.connectionReplaced) return
+
+      setTimeout(() => run(number, session), code === DisconnectReason.restartRequired ? 500 : 5000)
+    }
   })
 
-  $('copy').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText($('code').textContent.replace('-', ''))
-      $('copy').textContent = '✅ Copied'
-    } catch {
-      $('copy').textContent = 'Code eka athin type karanna'
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return
+    for (const msg of messages) {
+      try {
+        await handle(number, sock, msg)
+      } catch (err) {
+        console.error('Message error:', err.message)
+      }
     }
   })
-</script>
-</body>
-</html>
+}
+
+function run(number, session) {
+  if (sessions.get(number) !== session) return
+  connect(number, session).catch(err => {
+    console.error(err)
+    setTimeout(() => run(number, session), 10000)
+  })
+}
+
+// ---------- Sticker reaction ----------
+// Sticker reaction thiyenne Baileys 7.4.0 idan. Parana version eke nam
+// .menu message ekata reply ekak widihata sticker eka yawanawa.
+async function stickerReact(sock, chat, msg) {
+  const sticker = readFileSync(new URL('./menu.webp', import.meta.url))
+  if ('getStickerReaction' in baileys) {
+    return sock.sendMessage(chat, { stickerReaction: { key: msg.key, sticker } })
+  }
+  return sock.sendMessage(chat, { sticker }, { quoted: msg })
+}
+
+// ---------- Commands ----------
+async function handle(number, sock, msg) {
+  if (!msg.message) return
+  const chat = msg.key.remoteJid
+  if (chat === 'status@broadcast') return
+
+  const selected = getInteractiveResponse(msg)?.id
+  const text = (selected || msg.message.conversation || msg.message.extendedTextMessage?.text || '')
+    .trim()
+    .toLowerCase()
+
+  const own = msg.key.fromMe
+  const session = sessions.get(number)
+  if (session && (msg.message.conversation || msg.message.extendedTextMessage?.text)) {
+    logMessage(session, own ? 'oyama' : (msg.pushName || 'kenek'), text || '(message)')
+  }
+  const reply = t => sock.sendMessage(chat, { text: t }, { quoted: msg })
+
+  if (text === '.ping') return reply('pong 🏓')
+  if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
+  if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
+
+  if (text === '.pair') return reply('🔗 *BLACKED V7 Pair Site*\n' + PAIR_URL + '\n\nPair karanna invite code ekak ona. Owner gen ganna.')
+
+  // Account eke ayithikaruta vitharai
+  if (text === '.stop' && own) {
+    await reply('⛔ Bot eka ain karanawa. Ayubowan!')
+    await removeSession(number)
+    return
+  }
+
+  // Owner ta vitharai
+  if (text === '.users' && own && number === OWNER) {
+    const list = [...sessions].map(([n, s]) => (s.connected ? '🟢 +' : '🔴 +') + n)
+    return reply('*Users ' + list.length + '*\n' + list.join('\n'))
+  }
+
+  if (text === '.menu') {
+    // .menu message ekata sticker reaction ekak
+    await stickerReact(sock, chat, msg).catch(err => console.error('Sticker error:', err.message))
+
+    const jid = own
+      ? sock.user.id
+      : [msg.key.participantAlt, msg.key.participant, msg.key.remoteJidAlt, chat]
+          .find(j => j?.endsWith('@s.whatsapp.net'))
+    const now = new Date()
+    const caption = [
+      '╭───「 🤖 *BLACKED V7* 」',
+      '│ 👤 Nama: ' + ((own ? sock.user.name : msg.pushName) || 'User'),
+      '│ 📱 Number: ' + (jid ? '+' + jid.split(':')[0].split('@')[0] : 'Hoyaganna bari'),
+      '│ 📅 Dawasa: ' + now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo' }),
+      '│ 🕒 Welawa: ' + now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo' }),
+      '╰──────────────'
+    ].join('\n')
+
+    let photo
+    try {
+      photo = readFileSync(new URL('./menu.jpg', import.meta.url))
+    } catch {
+      console.log('menu.jpg naha')
+    }
+    await sock.sendMessage(chat, photo ? { image: photo, caption } : { text: caption }, { quoted: msg })
+    await sock.sendMessage(chat, menu)
+  }
+}
+
+// ---------- Start ----------
+async function loadSessions() {
+  await mkdir(AUTH_DIR, { recursive: true })
+
+  // Kalin thibba eka session eka aluth folder ekata ganeema
+  try {
+    const creds = JSON.parse(await readFile(AUTH_DIR + '/creds.json', 'utf8'))
+    const number = creds.me.id.split(':')[0].split('@')[0]
+    const files = (await readdir(AUTH_DIR, { withFileTypes: true })).filter(f => f.isFile())
+    await mkdir(dirOf(number), { recursive: true })
+    for (const f of files) await rename(AUTH_DIR + '/' + f.name, dirOf(number) + '/' + f.name)
+  } catch (err) {
+    if (err.code !== 'ENOENT') console.error('Migrate error:', err.message)
+  }
+
+  for (const entry of await readdir(AUTH_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^\d+$/.test(entry.name)) continue
+    const { state } = await useMultiFileAuthState(dirOf(entry.name))
+    if (!state.creds.account) {
+      await rm(dirOf(entry.name), { recursive: true, force: true })
+      continue
+    }
+    const session = {}
+    sessions.set(entry.name, session)
+    run(entry.name, session)
+  }
+}
+
+// ---------- Web site ----------
+const hash = s => createHash('sha256').update(String(s)).digest()
+const same = (a, b) => timingSafeEqual(hash(a), hash(b))
+
+function guard(secret) {
+  let fails = 0
+  let lockedUntil = 0
+  return value => {
+    if (Date.now() < lockedUntil) return false
+    if (same(value, secret)) {
+      fails = 0
+      return true
+    }
+    if (++fails >= 10) {
+      lockedUntil = Date.now() + 15 * 60 * 1000
+      fails = 0
+    }
+    return false
+  }
+}
+const inviteOk = guard(INVITE_CODE)
+const adminOk = guard(ADMIN_PASSWORD)
+
+function json(res, code, data) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+  res.end(JSON.stringify(data))
+}
+
+async function pair(form, res) {
+  if (!inviteOk(form.get('invite') || '')) return json(res, 401, { error: 'Invite code waradiyi (naththam vinadi 15kin try karanna)' })
+  if (form.get('consent') !== 'yes') return json(res, 400, { error: 'Kalin ekanga wenna ona' })
+
+  const number = toNumber(form.get('number'))
+  if (!/^[1-9]\d{8,14}$/.test(number)) return json(res, 400, { error: 'Number eka hariyata danna' })
+  if (sessions.has(number)) return json(res, 409, { error: 'Me number eka danatamat pair wela, naththam pair wemin thiyenawa' })
+  if (number !== OWNER && sessions.size >= MAX_USERS) return json(res, 409, { error: 'Users limit eka piri thiyenawa' })
+
+  const session = { isNew: true, ticket: randomUUID() }
+  sessions.set(number, session)
+  const ready = new Promise((resolve, reject) => {
+    session.onReady = resolve
+    setTimeout(() => reject(new Error('timeout')), 30000)
+  })
+  run(number, session)
+
+  try {
+    await ready
+    const code = await session.sock.requestPairingCode(number)
+    setTimeout(() => {
+      if (sessions.get(number) === session && session.isNew) removeSession(number)
+    }, 3 * 60 * 1000)
+    json(res, 200, { code: code.match(/.{1,4}/g).join('-'), ticket: session.ticket })
+  } catch (err) {
+    console.error('Pair error:', err.message)
+    await removeSession(number)
+    json(res, 500, { error: 'Code eka ganna bari una. Aye try karanna.' })
+  }
+}
+
+async function admin(form, res) {
+  if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password waradiyi' })
+  const remove = form.get('remove')
+  if (remove && sessions.has(remove)) await removeSession(remove)
+  const view = form.get('view')
+  if (view) {
+    const session = sessions.get(view)
+    if (!session) return json(res, 404, { error: 'Number eka hoyaganna baha' })
+    return json(res, 200, { number: view, log: session.log || [] })
+  }
+  json(res, 200, {
+    max: MAX_USERS,
+    users: [...sessions].map(([number, s]) => ({ number, connected: !!s.connected }))
+  })
+}
+
+const pages = {
+  '/': readFileSync(new URL('./index.html', import.meta.url), 'utf8').replaceAll('{{CONTACT}}', CONTACT),
+  '/admin': readFileSync(new URL('./admin.html', import.meta.url))
+}
+
+http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost')
+
+  if (req.method === 'POST' && (url.pathname === '/pair' || url.pathname === '/admin')) {
+    let body = ''
+    req.on('data', chunk => {
+      body += chunk
+      if (body.length > 2000) req.destroy()
+    })
+    req.on('end', () => {
+      const action = url.pathname === '/pair' ? pair : admin
+      action(new URLSearchParams(body), res).catch(err => {
+        console.error(err)
+        json(res, 500, { error: 'Error ekak una' })
+      })
+    })
+    return
+  }
+
+  if (url.pathname === '/status') {
+    const ticket = url.searchParams.get('ticket')
+    const mine = [...sessions.values()].find(s => ticket && s.ticket === ticket)
+    return json(res, 200, { connected: !!mine?.connected })
+  }
+
+  // Admin page ekata password eka nathuwa yanna bari
+  if (url.pathname === '/admin') {
+    const [type, value = ''] = (req.headers.authorization || '').split(' ')
+    const password = Buffer.from(value, 'base64').toString().replace(/^[^:]*:/, '')
+    if (type !== 'Basic' || !adminOk(password)) {
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Owner"', 'Content-Type': 'text/plain' })
+      return res.end('Password ona')
+    }
+  }
+
+  const page = pages[url.pathname]
+  res.writeHead(page ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' })
+  res.end(page || 'Not found')
+}).listen(PORT, () => console.log(`Web site: http://localhost:${PORT}`))
+
+await loadSessions()
