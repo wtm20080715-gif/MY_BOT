@@ -111,7 +111,20 @@
         const row = document.createElement('div')
         row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px'
         const name = document.createElement('span')
-        name.textContent = (u.connected ? '🟢 +' : '🔴 +') + u.number
+        name.style.cssText = 'display:flex;align-items:center;gap:8px'
+        const avatar = document.createElement('div')
+        avatar.style.cssText = 'width:28px;height:28px;border-radius:50%;background:#e3f1eb;flex:none;overflow:hidden;display:grid;place-items:center;font-size:13px'
+        if (u.photo) {
+          const img = document.createElement('img')
+          img.src = u.photo
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover'
+          avatar.appendChild(img)
+        } else {
+          avatar.textContent = '👤'
+        }
+        const label = document.createElement('span')
+        label.textContent = (u.connected ? '🟢 +' : '🔴 +') + u.number + (u.name ? ' \u2022 ' + u.name : '')
+        name.append(avatar, label)
         const view = document.createElement('button')
         view.textContent = '👁️ Msg'
         view.className = 'ghost'
