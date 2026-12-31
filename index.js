@@ -9,6 +9,7 @@ import pino from 'pino'
 const PORT = process.env.PORT || 3000
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
 const INVITE_CODE = process.env.INVITE_CODE || ''
+const PAIR_URL = process.env.PAIR_URL || 'https://2eagf0g9v2xq-production-fsc13ox8.us-central1.suga.run'
 const AUTH_DIR = process.env.AUTH_DIR || './auth'
 const MAX_USERS = Number(process.env.MAX_USERS) || 3
 
@@ -36,6 +37,7 @@ const menu = {
         rows: [
           { id: '.ping', title: '🏓 Ping', description: 'Bot wada da balanna' },
           { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
+          { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
           { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
           { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
         ]
@@ -164,6 +166,8 @@ async function handle(number, sock, msg) {
   if (text === '.ping') return reply('pong 🏓')
   if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
   if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
+
+  if (text === '.pair') return reply('🔗 *BLACKED V7 Pair Site*\n' + PAIR_URL + '\n\nPair karanna invite code ekak ona. Owner gen ganna.')
 
   // Account eke ayithikaruta vitharai
   if (text === '.stop' && own) {
