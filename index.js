@@ -167,6 +167,10 @@ async function handle(number, sock, msg) {
   }
 
   if (text === '.menu') {
+    // .menu message ekata reaction ekak
+    await sock.sendMessage(chat, { react: { text: '🤖', key: msg.key } })
+      .catch(err => console.error('React error:', err.message))
+
     const jid = own
       ? sock.user.id
       : [msg.key.participantAlt, msg.key.participant, msg.key.remoteJidAlt, chat]
@@ -189,6 +193,13 @@ async function handle(number, sock, msg) {
     }
     await sock.sendMessage(chat, photo ? { image: photo, caption } : { text: caption }, { quoted: msg })
     await sock.sendMessage(chat, menu)
+
+    // menu.webp thiyenawa nam sticker ekakuth yawanawa
+    let sticker
+    try {
+      sticker = readFileSync(new URL('./menu.webp', import.meta.url))
+    } catch {}
+    if (sticker) await sock.sendMessage(chat, { sticker })
   }
 }
 
