@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { readdir, readFile, mkdir, rename, rm } from 'node:fs/promises'
 import { createHash, timingSafeEqual, randomUUID } from 'node:crypto'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers, getInteractiveResponse } from '@whiskeysockets/baileys'
+import * as baileys from '@whiskeysockets/baileys'
 import pino from 'pino'
 
 const PORT = process.env.PORT || 3000
@@ -135,6 +136,17 @@ function run(number, session) {
   })
 }
 
+// ---------- Sticker reaction ----------
+// Sticker reaction thiyenne Baileys 7.4.0 idan. Parana version eke nam
+// .menu message ekata reply ekak widihata sticker eka yawanawa.
+async function stickerReact(sock, chat, msg) {
+  const sticker = readFileSync(new URL('./menu.webp', import.meta.url))
+  if ('getStickerReaction' in baileys) {
+    return sock.sendMessage(chat, { stickerReaction: { key: msg.key, sticker } })
+  }
+  return sock.sendMessage(chat, { sticker }, { quoted: msg })
+}
+
 // ---------- Commands ----------
 async function handle(number, sock, msg) {
   if (!msg.message) return
@@ -167,9 +179,8 @@ async function handle(number, sock, msg) {
   }
 
   if (text === '.menu') {
-    // .menu message ekata reaction ekak
-    await sock.sendMessage(chat, { react: { text: '🤖', key: msg.key } })
-      .catch(err => console.error('React error:', err.message))
+    // .menu message ekata sticker reaction ekak
+    await stickerReact(sock, chat, msg).catch(err => console.error('Sticker error:', err.message))
 
     const jid = own
       ? sock.user.id
@@ -193,13 +204,6 @@ async function handle(number, sock, msg) {
     }
     await sock.sendMessage(chat, photo ? { image: photo, caption } : { text: caption }, { quoted: msg })
     await sock.sendMessage(chat, menu)
-
-    // menu.webp thiyenawa nam sticker ekakuth yawanawa
-    let sticker
-    try {
-      sticker = readFileSync(new URL('./menu.webp', import.meta.url))
-    } catch {}
-    if (sticker) await sock.sendMessage(chat, { sticker })
   }
 }
 
