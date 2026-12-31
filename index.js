@@ -118,6 +118,31 @@ async function startBot() {
 
       if (text === '.menu') {
         try {
+          // User ge visthara
+          const own = msg.key.fromMe
+          const jid = own
+            ? sock.user.id
+            : [msg.key.participantAlt, msg.key.participant, msg.key.remoteJidAlt, chat]
+                .find(j => j?.endsWith('@s.whatsapp.net'))
+          const number = jid ? '+' + jid.split(':')[0].split('@')[0] : 'Hoyaganna bari'
+          const name = (own ? sock.user.name : msg.pushName) || 'User'
+          const now = new Date()
+          const caption = [
+            '╭───「 🤖 *MY BOT* 」',
+            '│ 👤 Nama: ' + name,
+            '│ 📱 Number: ' + number,
+            '│ 📅 Dawasa: ' + now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo' }),
+            '│ 🕒 Welawa: ' + now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo' }),
+            '╰──────────────'
+          ].join('\n')
+
+          let photo
+          try {
+            photo = readFileSync(new URL('./menu.jpg', import.meta.url))
+          } catch {
+            console.log('menu.jpg naha, text eka vitharak yawanawa')
+          }
+          await sock.sendMessage(chat, photo ? { image: photo, caption } : { text: caption }, { quoted: msg })
           await sock.sendMessage(chat, menu)
         } catch (err) {
           console.error('Menu error:', err.message)
