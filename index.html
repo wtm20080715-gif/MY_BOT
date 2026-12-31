@@ -3,69 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pairing</title>
+<title>BLACKED V7 Pairing</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, sans-serif; background: #07130f; color: #eafff5; min-height: 100vh; padding: 28px 16px; }
-  body::before { content: ""; position: fixed; inset: -20% -20% auto; height: 60vh; background: radial-gradient(closest-side, #12c98266, transparent); pointer-events: none; }
-  main { position: relative; max-width: 420px; margin: 0 auto; }
-  header { text-align: center; margin-bottom: 22px; }
-  h1 { font-size: 34px; letter-spacing: 2px; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 14px; border-radius: 99px; background: #ffffff12; font-size: 14px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #f5b942; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, sans-serif; background: #eef6f2; color: #10261d; padding-bottom: 100px; }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  .top { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 14px 18px; }
+  .brand { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 19px; }
+  .brand i { font-style: normal; width: 44px; height: 44px; border-radius: 14px; background: #07130f; display: grid; place-items: center; }
+  .brand small { display: block; font-size: 11px; letter-spacing: 3px; color: #678577; }
+  .owner { background: #0b8f62; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+  .hero { background: linear-gradient(150deg, #0b8f62, #07130f); color: #fff; padding: 24px 20px 64px; }
+  h1 { font-size: 27px; margin-bottom: 8px; }
+  .pill { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .9; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #f5b942; }
   .dot.on { background: #2ee891; box-shadow: 0 0 10px #2ee891; }
-  .card { background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 22px; padding: 20px; margin-bottom: 14px; }
-  label { display: block; font-size: 13px; color: #9fc4b4; margin: 4px 0 6px; }
-  input { width: 100%; padding: 15px; margin-bottom: 12px; border-radius: 14px; border: 1px solid #ffffff24; background: #00000040; color: #fff; font-size: 17px; outline: none; }
-  input:focus { border-color: #2ee891; }
-  button { width: 100%; padding: 15px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #2ee891, #13b5a3); color: #032016; font-size: 16px; font-weight: 700; cursor: pointer; }
+  main { margin-top: -38px; padding: 0 16px; }
+  .card { background: #fff; border-radius: 22px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 28px #0b3f2a18; }
+  .tab { background: #0b8f62; color: #fff; text-align: center; padding: 12px; border-radius: 14px; font-weight: 700; margin-bottom: 18px; }
+  .field { display: block; font-size: 14px; font-weight: 600; margin-bottom: 7px; }
+  input { width: 100%; padding: 16px; margin-bottom: 14px; border-radius: 14px; border: 1px solid #cfe3da; background: #f5faf8; font-size: 17px; outline: none; color: inherit; }
+  input:focus { border-color: #0b8f62; }
+  .consent { display: flex; gap: 10px; font-size: 13px; line-height: 1.6; color: #4d6b5f; margin-bottom: 16px; }
+  .consent input { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: #0b8f62; }
+  button { width: 100%; padding: 16px; border: 0; border-radius: 99px; background: #0b8f62; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
   button:disabled { opacity: .5; }
-  #error { color: #ff9b9b; text-align: center; margin-top: 12px; font-size: 14px; }
+  #error { color: #c62f2f; text-align: center; margin-top: 12px; font-size: 14px; }
   #result { display: none; text-align: center; margin-top: 18px; }
   #code { font: 700 32px ui-monospace, monospace; letter-spacing: 4px; margin: 8px 0 12px; }
-  .ghost { background: #ffffff14; color: #eafff5; }
-  h2 { font-size: 16px; margin-bottom: 10px; }
-  ol { padding-left: 20px; color: #c4e0d4; line-height: 1.9; font-size: 14px; }
-  
+  .ghost { background: #e3f1eb; color: #10261d; }
+  .list { padding: 4px 20px; }
+  .row { display: flex; gap: 14px; padding: 18px 0; border-bottom: 1px solid #e3eeea; }
+  .row:last-child { border: 0; }
+  .row i { font-style: normal; flex: none; width: 48px; height: 48px; border-radius: 14px; background: #e3f1eb; display: grid; place-items: center; font-size: 22px; }
+  .row p { font-size: 14px; color: #5b776b; margin-top: 4px; line-height: 1.5; }
+  h2 { font-size: 17px; margin-bottom: 10px; }
+  ol { padding-left: 20px; line-height: 2; font-size: 14px; color: #4d6b5f; }
+  section { scroll-margin-top: 16px; }
+  nav { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 436px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-radius: 30px; padding: 8px; box-shadow: 0 6px 30px #0b3f2a33; }
+  nav a { text-align: center; text-decoration: none; color: #4d6b5f; font-size: 12px; padding: 8px 0; border-radius: 20px; }
+  nav a span { display: block; font-size: 20px; }
+  nav a.active { background: #0b8f62; color: #fff; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>🤖 BLACKED V7</h1>
-    <div class="pill"><i class="dot" id="dot"></i><span id="status">OWNER = THRAUSHA MALSHAN</span></div>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><i>🤖</i><div>BLACKED V7<small>WHATSAPP BOT</small></div></div>
+    <a class="owner" href="/admin">Owner</a>
   </header>
+  <div class="hero" id="home">
+    <h1>BLACKED V7 PAIR</h1>
+    <div class="pill"><i class="dot" id="dot"></i><span id="status">OWNER = THRAUSHA MALSHAN</span></div>
+  </div>
+  <main>
+    <form class="card" id="form">
+      <div class="tab">&lt;/&gt; Pair Code</div>
+      <label class="field" for="number">WhatsApp number (9471xxxxxxx ho 071xxxxxxx)</label>
+      <input id="number" type="tel" placeholder="94712345678" required>
+      <label class="field" for="invite">Invite code (owner gen ganna)</label>
+      <input id="invite" type="password" placeholder="••••••" required>
+      <label class="consent">
+        <input id="consent" type="checkbox" required>
+        <span><b>Confirm:</b> Server owner ta mage WhatsApp account ekata access thiyena bawa danagena ekanga wenawa.</span>
+      </label>
+      <button id="submit">Get Pairing Code</button>
+      <p id="error"></p>
+      <div id="result">
+        <p>Oyage pairing code eka</p>
+        <div id="code"></div>
+        <button type="button" class="ghost" id="copy">📋 Copy code</button>
+      </div>
+    </form>
 
-  <form class="card" id="form">
-    <label for="number">WhatsApp number</label>
-    <input id="number" type="tel" placeholder="0771234567" required>
-    <label for="invite">Invite code (owner gen ganna)</label>
-    <input id="invite" type="password" placeholder="••••••" required>
-    <label style="display:flex;gap:10px;margin-bottom:14px;line-height:1.5">
-      <input id="consent" type="checkbox" style="width:auto;margin:0" required>
-      <span> Conform </span>
-    </label>
-    <button id="submit">Get Pairing Code</button>
-    <p id="error"></p>
-    <div id="result">
-      <p>Oyage pairing code eka</p>
-      <div id="code"></div>
-      <button type="button" class="ghost" id="copy">📋 Copy code</button>
-    </div>
-  </form>
-
-  <section class="card">
-    <h2>Link karana widiha</h2>
-    <ol>
-      <li>WhatsApp → Linked devices</li>
-      <li>Link a device</li>
-      <li>Link with phone number instead</li>
-      <li>Code eka gahanna</li>
-    </ol>
-  </section>
-
- 
-</main>
+    <section class="card" id="help">
+      <h2>Link karana widiha</h2>
+      <ol>
+        <li>WhatsApp → Linked devices</li>
+        <li>Link a device</li>
+        <li>Link with phone number instead</li>
+        <li>Code eka gahanna</li>
+      </ol>
+    </section>
+  </main>
+</div>
+<nav>
+  <a class="active" href="#home"><span>🏠</span>Home</a>
+  <a href="#help"><span>❓</span>Help</a>
+  <a href="/admin"><span>👑</span>Owner</a>
+</nav>
 <script>
   const $ = id => document.getElementById(id)
   let timer
