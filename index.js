@@ -58,9 +58,7 @@ const menu = {
           { id: '.ping', title: '🏓 Ping', description: 'Bot wada da balanna' },
           { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
           { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
-          { id: '.play', title: '🎵 Play', description: 'Youtube eken gee ekak download karanna' },
-          { id: '.yt', title: '▶️ YouTube', description: 'Youtube video ekak download karanna' },
-          { id: '.fb', title: '📘 Facebook', description: 'Facebook video ekak download karanna' },
+          { id: '.dl', title: '📥 Tools', description: 'Play, YouTube, Facebook downloads' },
           { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
           { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
         ]
@@ -148,6 +146,35 @@ async function downloadCommand(sock, chat, msg, command, query) {
     if (dir) await rm(dir, { recursive: true, force: true })
   }
 }
+
+// ---------- Download menu ----------
+const downloadMenu = {
+  list: {
+    title: '📥 Download Tool',
+    body: 'Oyata ona eka thoranna 👇',
+    footer: 'BLACKED V7',
+    buttonText: '📥 Download Tool',
+    sections: [
+      {
+        title: 'Download Tool',
+        rows: [
+          { id: '.play', title: '🎵 Play', description: 'Gee ekak audio widihata' },
+          { id: '.yt', title: '▶️ YouTube', description: 'Youtube video ekak' },
+          { id: '.fb', title: '📘 Facebook', description: 'Facebook video ekak' }
+        ]
+      }
+    ]
+  }
+}
+
+const PROMPT = {
+  '.play': '🎵 Gee eke nama ho Youtube link eka evanna',
+  '.yt': '▶️ Youtube link eka evanna',
+  '.ytdl': '▶️ Youtube link eka evanna',
+  '.fb': '📘 Facebook video link eka evanna'
+}
+const PENDING_MS = 2 * 60 * 1000
+const pending = new Map() // number|chat|sender -> { command, promptId, expires }
 
 // ---------- Sessions ----------
 async function removeSession(number) {
@@ -280,10 +307,40 @@ async function handle(number, sock, msg) {
   if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
   if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
 
+  if (text === '.dl') return sock.sendMessage(chat, downloadMenu)
+
+  const key = [number, chat, own ? 'me' : (msg.key.participant || chat)].join('|')
+  let waiting = pending.get(key)
+  if (waiting && Date.now() > waiting.expires) {
+    pending.delete(key)
+    waiting = undefined
+  }
+
   const download = raw.match(/^(\.(?:yt|ytdl|fb|play))(?:\s+([\s\S]+))?$/i)
-  if (download) {
+  let command = download?.[1].toLowerCase()
+  let query = (download?.[2] || '').trim()
+
+  // Menu eken thoruwama link eka illanawa
+  if (command && !query) {
+    const sent = await reply(PROMPT[command])
+    pending.set(key, { command, promptId: sent?.key?.id, expires: Date.now() + PENDING_MS })
+    return
+  }
+
+  // Illapu link eka / nama awada
+  if (!command && waiting && raw && msg.key.id !== waiting.promptId && !raw.startsWith('.')) {
+    if (waiting.command === '.play' || /^https?:\/\/\S+$/i.test(raw)) {
+      command = waiting.command
+      query = raw
+    }
+  }
+
+  // Wena command ekak awoth illima cancel
+  if (command || raw.startsWith('.')) pending.delete(key)
+
+  if (command) {
     try {
-      await downloadCommand(sock, chat, msg, download[1].toLowerCase(), (download[2] || '').trim())
+      await downloadCommand(sock, chat, msg, command, query)
     } catch (err) {
       console.error('Download error:', err.message)
       await reply('❌ ' + err.message)
