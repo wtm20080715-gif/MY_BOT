@@ -25,9 +25,9 @@ const dirOf = number => AUTH_DIR + '/' + number
 // ---------- Popup menu ----------
 const menu = {
   list: {
-    title: '🤖 MY BOT',
-    body: 'Ayubowan! 👋 Pahala button eka obala command ekak thoranna.',
-    footer: 'MY BOT',
+    title: '🤖 BLACKED V7',
+    body: 'WELLCOME 👋 Pahala button eka obala command ekak thoranna.',
+    footer: 'BLACKED V7',
     buttonText: '📋 Menu eka balanna',
     sections: [
       {
@@ -173,7 +173,7 @@ async function handle(number, sock, msg) {
           .find(j => j?.endsWith('@s.whatsapp.net'))
     const now = new Date()
     const caption = [
-      '╭───「 🤖 *MY BOT* 」',
+      '╭───「 🤖 *BLACKED V7* 」',
       '│ 👤 Nama: ' + ((own ? sock.user.name : msg.pushName) || 'User'),
       '│ 📱 Number: ' + (jid ? '+' + jid.split(':')[0].split('@')[0] : 'Hoyaganna bari'),
       '│ 📅 Dawasa: ' + now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo' }),
