@@ -58,7 +58,7 @@ const menu = {
           { id: '.ping', title: '🏓 Ping', description: 'Bot wada da balanna' },
           { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
           { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
-          { id: '.dl', title: '📥 Tools', description: 'Play, YouTube, Facebook downloads' },
+          { id: '.dl', title: '📥 Tool', description: 'Play, YouTube, Facebook downloads' },
           { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
           { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
         ]
@@ -147,25 +147,20 @@ async function downloadCommand(sock, chat, msg, command, query) {
   }
 }
 
-// ---------- Download menu ----------
-const downloadMenu = {
-  list: {
-    title: '📥 Download Tool',
-    body: 'Oyata ona eka thoranna 👇',
-    footer: 'BLACKED V7',
-    buttonText: '📥 Download Tool',
-    sections: [
-      {
-        title: 'Download Tool',
-        rows: [
-          { id: '.play', title: '🎵 Play', description: 'Gee ekak audio widihata' },
-          { id: '.yt', title: '▶️ YouTube', description: 'Youtube video ekak' },
-          { id: '.fb', title: '📘 Facebook', description: 'Facebook video ekak' }
-        ]
-      }
-    ]
-  }
-}
+// ---------- Download Tool ----------
+const downloadHelp = [
+  '╭───「 📥 *Download Tool* 」',
+  '│',
+  '│ 🎵 *Gee ekak*',
+  '│ .play <gee nama>',
+  '│',
+  '│ ▶️ *YouTube video*',
+  '│ .yt <url>',
+  '│',
+  '│ 📘 *Facebook video*',
+  '│ .fb <url>',
+  '╰──────────────'
+].join('\n')
 
 const PROMPT = {
   '.play': '🎵 Gee eke nama ho Youtube link eka evanna',
@@ -307,7 +302,7 @@ async function handle(number, sock, msg) {
   if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
   if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
 
-  if (text === '.dl') return sock.sendMessage(chat, downloadMenu)
+  if (text === '.dl') return reply(downloadHelp)
 
   const key = [number, chat, own ? 'me' : (msg.key.participant || chat)].join('|')
   let waiting = pending.get(key)
