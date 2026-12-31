@@ -70,8 +70,16 @@ async function startBot() {
     if (connection === 'open') {
       readyToPair = false
       status = 'Connected ✅'
-      console.log('Bot connected')
-    }
+     try {
+        const { writeFile } = await import('node:fs/promises')
+        await writeFile(AUTH_DIR + '/notified', '1', { flag: 'wx' })
+        const me = sock.user.id.split(':')[0].split('@')[0]
+        const admin = process.env.ADMIN_NUMBER || me
+        await sock.sendMessage(admin + '@s.whatsapp.net', { text: '✅ MY BOT pair una!\nNumber: ' + me })
+      } catch (err) {
+        if (err.code !== 'EEXIST') console.error('Notify error:', err.message)
+      }
+    
 
     if (connection === 'close') {
       readyToPair = false
