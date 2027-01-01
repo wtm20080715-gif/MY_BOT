@@ -17,7 +17,6 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys'
 import * as baileys from '@whiskeysockets/baileys'
 import pino from 'pino'
-
 const PORT = process.env.PORT || 3000
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
 const INVITE_CODE = process.env.INVITE_CODE || ''
@@ -49,22 +48,6 @@ const YTDLP = process.env.YTDLP_PATH || 'yt-dlp'
 const execFileAsync = promisify(execFile)
 let downloads = 0
 const dirOf = number => AUTH_DIR + '/' + number
-
-// yt-dlp අලුත් version එකේ YouTube JS challenge එකට --js-runtimes ඕනේ.
-// පරණ version එකේ ඒ flag එක නැත්නම් ඒක නැතුවම ආයෙ try කරනවා.
-async function runYtDlp(args) {
-  const opts = { timeout: 180000, maxBuffer: 10 * 1024 * 1024 }
-  try {
-    return await execFileAsync(YTDLP, ['--js-runtimes', 'node', ...args], opts)
-  } catch (err) {
-    const detail = String(err.stderr || err.message || '')
-    if (/unrecognized arguments|no such option|js-runtimes|js runtime|javascript runtime/i.test(detail)) {
-      return execFileAsync(YTDLP, args, opts)
-    }
-    throw err
-  }
-}
-
 // ---------- Popup menu ----------
 // Status commands (.statusreact / .statusview) තියෙන්නේ Tool (.dl) එක ඇතුළේ විතරයි
 const menu = {
@@ -88,8 +71,8 @@ const menu = {
     ]
   }
 }
-// ---------- Downloader (.yt / .fb / .play / .ytdl) ----------
-const YT_HOST = /^((www|m|music)\.)?youtube\.com$|^youtu\.be$/
+// ---------- Downloader (.yt / .ytdl / .fb / .play) ----------
+const YT_HOST = /^((www|m|music)\.)?youtube\.com$|^youtu\.be$|^youtube-nocookie\.com$/
 const FB_HOST = /^((www|m|web)\.)?facebook\.com$|^fb\.watch$/
 function isLink(value, host) {
   try {
@@ -108,9 +91,30 @@ const USAGE = {
   '.fb': '.fb <facebook video link>',
   '.play': '.play <ගීතයේ නම හෝ youtube link>'
 }
+// Download වුණු file එක media.mp4 කියලා හිතන්නේ නැතුව folder එකෙන් හොයනවා
+async function findDownloadedFile(dir) {
+  const files = await readdir(dir).catch(() => [])
+  let best = null
+  let bestSize = -1
+  for (const name of files) {
+    if (!name.startsWith('media.') || name.endsWith('.part') || name.endsWith('.ytdl')) continue
+    const full = join(dir, name)
+    const info = await stat(full).catch(() => null)
+    if (info?.isFile() && info.size > bestSize) {
+      best = full
+      bestSize = info.size
+    }
+  }
+  return best
+}
+async function cleanDirFiles(dir) {
+  const files = await readdir(dir).catch(() => [])
+  for (const name of files) await rm(join(dir, name), { force: true }).catch(() => {})
+}
 async function downloadCommand(sock, chat, msg, command, query) {
   if (!query) throw new Error('මෙහෙම දාන්න: ' + USAGE[command])
-  let target = query
+  // Link එකක් නම් පළවෙනි කොටස විතරක් ගන්නවා
+  let target = command === '.play' ? query : query.trim().split(/\s+/)[0]
   if (command === '.play') {
     if (!isLink(query, YT_HOST)) target = 'ytsearch1:' + query
   } else if (!isLink(query, command === '.fb' ? FB_HOST : YT_HOST)) {
@@ -121,57 +125,68 @@ async function downloadCommand(sock, chat, msg, command, query) {
   let dir
   try {
     dir = await mkdtemp(join(tmpdir(), 'dl-'))
-    // .play සහ .ytdl audio විතරයි, .yt / .fb video
     const audio = command === '.play' || command === '.ytdl'
-    const format = audio
-      ? ['-f', 'ba[ext=m4a]/ba/b', '-x', '--audio-format', 'm4a']
-      : [
-          '-f', 'bv*[ext=mp4][height<=720]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b',
-          '-S', 'vcodec:h264,res:720,acodec:aac',
-          '--merge-output-format', 'mp4',
-          '--remux-video', 'mp4'
-        ]
-    let stdout
-    try {
-      ;({ stdout } = await runYtDlp([
-        '--no-playlist',
-        '--no-warnings',
-        '--no-part',
-        '--match-filters', '!is_live & duration<=?' + MAX_SECONDS,
-        ...format,
-        '-o', join(dir, 'media.%(ext)s'),
-        '--no-simulate',
-        '--print', 'after_move:title',
-        '--', target
-      ]))
-    } catch (err) {
-      console.error('yt-dlp error:', err.stderr || err.message)
-      if (err.code === 'ENOENT') throw new Error('Server එකේ yt-dlp install කරලා නෑ')
-      throw new Error('Download කරන්න බැරි වුණා. Link එක public ද, නැත්නම් yt-dlp update එක බලන්න.')
+    const isYouTube = command !== '.fb'
+    const baseArgs = [
+      '--no-playlist',
+      '--no-warnings',
+      '--force-ipv4',
+      '--socket-timeout', '30',
+      '--retries', '3',
+      '--extractor-retries', '3',
+      '--match-filters', '!is_live & duration<=?' + MAX_SECONDS,
+      '--max-filesize', MAX_MB + 'M',
+      '-o', join(dir, 'media.%(ext)s'),
+      '--no-simulate',
+      '--print', 'after_move:title'
+    ]
+    if (isYouTube) {
+      baseArgs.push('--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=android,web')
     }
-
-    // media.mp4 කියලා hard-code කරන්නේ නෑ: හැදුණු file එකම හොයාගන්නවා
-    const files = (await readdir(dir))
-      .filter(f => /^media\.[^.]+$/.test(f) && !/\.(part|ytdl)$/.test(f))
-      .sort((a, b) => {
-        const score = x => (x.endsWith('.mp4') || x.endsWith('.m4a') ? 0 : 1)
-        return score(a) - score(b)
-      })
-    const picked = files[0]
-    if (!picked) throw new Error('Video එක ගන්න බැරි වුණා. දිග/size එක වැඩි වෙන්න පුළුවන් (මිනිත්තු 10, ' + MAX_MB + 'MB)')
-
-    const file = join(dir, picked)
-    const info = await stat(file)
+    // 1වෙනි format එක fail වුණොත් ඊළඟ එක try කරනවා.
+    // Video: මුලින්ම merge කරන quality එක, ඊළඟට ffmpeg ඕන නැති single file එක (18/22).
+    // Audio: මුලින්ම m4a එක කෙලින්ම, ඊළඟට ffmpeg තියෙනවා නම් extract කරන එක.
+    const attempts = audio
+      ? [
+          ['-f', 'ba[ext=m4a]/ba[acodec^=mp4a]/ba/b'],
+          ['-f', 'ba/b', '-x', '--audio-format', 'm4a']
+        ]
+      : [
+          ['-f', 'bv*[ext=mp4][height<=720]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720]', '-S', 'vcodec:h264,res:720,acodec:aac', '--merge-output-format', 'mp4'],
+          ['-f', '22/18/b[ext=mp4][height<=720]/b[height<=720]/b']
+        ]
+    let stdout = ''
+    let lastError = ''
+    let file = null
+    for (const formatArgs of attempts) {
+      await cleanDirFiles(dir)
+      try {
+        ;({ stdout } = await execFileAsync(YTDLP, [...baseArgs, ...formatArgs, '--', target], { timeout: 300000, maxBuffer: 10 * 1024 * 1024 }))
+      } catch (err) {
+        if (err.code === 'ENOENT') throw new Error('Server එකේ yt-dlp install කරලා නෑ')
+        lastError = String(err.stderr || err.message || '')
+        console.error('yt-dlp error:', lastError)
+        file = await findDownloadedFile(dir)
+        if (file) break
+        continue
+      }
+      file = await findDownloadedFile(dir)
+      if (file) break
+    }
+    if (!file) {
+      if (/Sign in to confirm|not a bot/i.test(lastError)) throw new Error('YouTube එක server එක block කරලා (bot check). ටික වෙලාවකින් ආයෙ try කරන්න.')
+      if (/Video unavailable|Private video/i.test(lastError)) throw new Error('Video එක unavailable / private.')
+      if (/does not pass filter/i.test(lastError)) throw new Error('Video එක දිග වැඩියි (උපරිමය විනාඩි ' + (MAX_SECONDS / 60) + ')')
+      throw new Error('Video එක ගන්න බැරි වුණා. දිග/size එක වැඩි වෙන්න පුළුවන් (මිනිත්තු 10, ' + MAX_MB + 'MB)')
+    }
+    const info = await stat(file).catch(() => null)
+    if (!info || info.size === 0) throw new Error('Video එක ගන්න බැරි වුණා')
     if (info.size > MAX_MB * 1024 * 1024) throw new Error('File එක ලොකු වැඩියි (' + MAX_MB + 'MB)')
-
-    const title = String(stdout || '').trim().split('\n').pop() || 'download'
-    const ext = picked.split('.').pop().toLowerCase()
-    const mime = audio ? 'audio/mp4' : (ext === 'mkv' || ext === 'webm' ? 'video/' + ext : 'video/mp4')
-    // local path එක { url } විදිහට නෙවෙයි, Buffer එකක් විදිහට යවනවා
+    const title = (stdout.trim().split('\n').pop() || 'download').trim().slice(0, 900)
     const buffer = await readFile(file)
     await sock.sendMessage(chat, audio
       ? { audio: buffer, mimetype: 'audio/mp4', fileName: cleanName(title) + '.m4a' }
-      : { video: buffer, mimetype: mime, caption: title }, { quoted: msg })
+      : { video: buffer, mimetype: 'video/mp4', caption: title, fileName: cleanName(title) + '.mp4' }, { quoted: msg })
   } finally {
     downloads--
     if (dir) await rm(dir, { recursive: true, force: true })
@@ -183,7 +198,6 @@ const downloadHelp = [
   '│',
   '│ 🎵 *ගීතයක්*',
   '│ .play <ගීතයේ නම>',
-  '│ .ytdl <youtube link> (audio විතරයි)',
   '│',
   '│ ▶️ *YouTube video*',
   '│ .yt <url>',
