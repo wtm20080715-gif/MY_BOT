@@ -1,12 +1,20 @@
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
-import { readdir, readFile, mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises'
+import { readdir, readFile, writeFile, mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash, timingSafeEqual, randomUUID } from 'node:crypto'
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, Browsers, getInteractiveResponse } from '@whiskeysockets/baileys'
+import makeWASocket, {
+  useMultiFileAuthState,
+  DisconnectReason,
+  Browsers,
+  getInteractiveResponse,
+  downloadMediaMessage,
+  getContentType,
+  normalizeMessageContent
+} from '@whiskeysockets/baileys'
 import * as baileys from '@whiskeysockets/baileys'
 import pino from 'pino'
 
@@ -18,7 +26,6 @@ const AUTH_DIR = process.env.AUTH_DIR || './auth'
 const MAX_USERS = Number(process.env.MAX_USERS) || 3
 const AUTO_STATUS_REACT = (process.env.AUTO_STATUS_REACT || 'true') === 'true'
 const STATUS_REACT_EMOJIS = (process.env.STATUS_REACT_EMOJIS || '❤️,🔥,😍,👍,😂').split(',').map(e => e.trim()).filter(Boolean)
-
 const toNumber = v => String(v || '').replace(/\D/g, '').replace(/^0(?=\d{9}$)/, '94')
 const OWNER = toNumber(process.env.OWNER_NUMBER)
 // Help eke pennana number eka (CONTACT_NUMBER nathnam OWNER_NUMBER)
@@ -38,6 +45,7 @@ function logMessage(session, from, text) {
   session.log.push({ from, text, time: Date.now() })
   if (session.log.length > LOG_LIMIT) session.log.shift()
 }
+
 const MAX_SECONDS = 600 // download karana video/gee eke uparima diga (10 min)
 const MAX_MB = 60 // uparima file size
 const MAX_DOWNLOADS = 2 // ekawara karana downloads gana
@@ -96,25 +104,21 @@ const USAGE = {
 
 async function downloadCommand(sock, chat, msg, command, query) {
   if (!query) throw new Error('Mehema danna: ' + USAGE[command])
-
   let target = query
   if (command === '.play') {
     if (!isLink(query, YT_HOST)) target = 'ytsearch1:' + query
   } else if (!isLink(query, command === '.fb' ? FB_HOST : YT_HOST)) {
     throw new Error('Link eka waradiyi. Mehema danna: ' + USAGE[command])
   }
-
   if (downloads >= MAX_DOWNLOADS) throw new Error('Dan downloads wadiyi. Tikakin aye try karanna.')
   downloads++
   let dir
-
   try {
     dir = await mkdtemp(join(tmpdir(), 'dl-'))
     const audio = command === '.play'
     const format = audio
       ? ['-f', 'ba/b', '-x', '--audio-format', 'm4a']
       : ['-f', 'bv*+ba/b', '-S', 'vcodec:h264,res:720,acodec:aac', '--merge-output-format', 'mp4', '--remux-video', 'mp4']
-
     let stdout
     try {
       ;({ stdout } = await execFileAsync(YTDLP, [
@@ -134,12 +138,10 @@ async function downloadCommand(sock, chat, msg, command, query) {
       if (err.code === 'ENOENT') throw new Error('Server eke yt-dlp install karala naha')
       throw new Error('Download karanna bari una. Video eka public da kiyala balanna.')
     }
-
     const file = join(dir, audio ? 'media.m4a' : 'media.mp4')
     const info = await stat(file).catch(() => null)
     if (!info) throw new Error('Video eka ganna bari una. Diga/size eka wadi wenna puluwan (minit 10, ' + MAX_MB + 'MB)')
     if (info.size > MAX_MB * 1024 * 1024) throw new Error('File eka loku wadiyi (' + MAX_MB + 'MB)')
-
     const title = stdout.trim().split('\n').pop() || 'download'
     await sock.sendMessage(chat, audio
       ? { audio: { url: file }, mimetype: 'audio/mp4', fileName: cleanName(title) + '.m4a' }
@@ -177,8 +179,93 @@ const PROMPT = {
   '.ytdl': '▶️ Youtube link eka evanna',
   '.fb': '📘 Facebook video link eka evanna'
 }
+
 const PENDING_MS = 2 * 60 * 1000
 const pending = new Map() // number|chat|sender -> { command, promptId, expires }
+
+// ---------- Seen + Anti-delete ----------
+const DEFAULT_SETTINGS = { seen: true, antiDelete: 'off' } // antiDelete: 'off' | 'owner' | 'chat'
+const REVOKE = 0 // proto ProtocolMessage.Type.REVOKE (delete karapu message)
+const CACHE_LIMIT = 500
+const silent = pino({ level: 'silent' })
+const MEDIA = {
+  imageMessage: 'image',
+  videoMessage: 'video',
+  audioMessage: 'audio',
+  documentMessage: 'document',
+  stickerMessage: 'sticker'
+}
+
+const cfg = session => (session.settings ??= { ...DEFAULT_SETTINGS })
+
+async function loadSettings(number) {
+  try {
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(await readFile(dirOf(number) + '/settings.json', 'utf8')) }
+  } catch {
+    return { ...DEFAULT_SETTINGS }
+  }
+}
+
+async function saveSettings(number, settings) {
+  await mkdir(dirOf(number), { recursive: true })
+  await writeFile(dirOf(number) + '/settings.json', JSON.stringify(settings))
+}
+
+// Messages memory eke save karanawa (anti-delete ekata)
+function remember(session, msg) {
+  const m = msg.message
+  if (!m || m.protocolMessage || m.reactionMessage) return
+  session.cache ??= new Map()
+  session.cache.set(msg.key.remoteJid + '|' + msg.key.id, { msg, at: Date.now() })
+  if (session.cache.size > CACHE_LIMIT) session.cache.delete(session.cache.keys().next().value)
+}
+
+async function antiDelete(sock, session, revoke) {
+  const mode = cfg(session).antiDelete
+  if (mode === 'off') return
+  const chat = revoke.key.remoteJid
+  const cacheKey = chat + '|' + revoke.message.protocolMessage.key?.id
+  const entry = session.cache?.get(cacheKey)
+  if (!entry) return
+  session.cache.delete(cacheKey)
+
+  const original = entry.msg
+  const m = normalizeMessageContent(original.message) || {}
+  const type = getContentType(m)
+  const num = (original.key.participantAlt || original.key.participant || chat).split('@')[0].split(':')[0]
+  const who = original.key.fromMe ? '👤 Oyama' : '👤 ' + (original.pushName || 'Kenek') + ' (+' + num + ')'
+  const sentAt = Number(original.messageTimestamp) * 1000 || entry.at
+  const header = [
+    '🗑️ *Delete karapu message*',
+    who,
+    chat.endsWith('@g.us') ? '👥 Group eka' : '💬 Chat',
+    '🕒 ' + new Date(sentAt).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' })
+  ].join('\n')
+  const target = mode === 'chat' ? chat : OWNER + '@s.whatsapp.net'
+  const text = m.conversation || m.extendedTextMessage?.text
+  await sock.sendMessage(target, { text: text ? header + '\n\n' + text : header })
+
+  const media = MEDIA[type]
+  if (!media) return
+  const info = m[type]
+  try {
+    const buffer = await downloadMediaMessage({ ...original, message: m }, 'buffer', {}, {
+      logger: silent,
+      reuploadRequest: sock.updateMediaMessage
+    })
+    const content = media === 'document'
+      ? { document: buffer, mimetype: info.mimetype, fileName: info.fileName, caption: info.caption }
+      : media === 'audio'
+        ? { audio: buffer, mimetype: info.mimetype, ptt: !!info.ptt }
+        : media === 'sticker'
+          ? { sticker: buffer }
+          : { [media]: buffer, caption: info.caption }
+    await sock.sendMessage(target, content)
+  } catch (err) {
+    console.error('Anti-delete media error:', err.message)
+    await sock.sendMessage(target, { text: '⚠️ Media eka ganna bari una (' + media + ')' })
+  }
+}
 
 // ---------- Auto status react ----------
 // Mage contacts ge statuses ekata automatically emoji reaction ekak dapanawa.
@@ -222,7 +309,6 @@ async function notifyOwner(text) {
 async function connect(number, session) {
   const { state, saveCreds } = await useMultiFileAuthState(dirOf(number))
   if (sessions.get(number) !== session) return
-
   const sock = makeWASocket({
     auth: state,
     logger: pino({ level: 'silent' }),
@@ -235,13 +321,10 @@ async function connect(number, session) {
 
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     if (sessions.get(number) !== session) return
-
     if (qr) session.onReady?.()
-
     if (connection === 'open') {
       // Wena number ekakin link karala nam ain karanawa
       if (sock.user.id.split(':')[0].split('@')[0] !== number) return removeSession(number)
-
       session.connected = true
       console.log('Connected:', number.slice(-4))
       session.profileName = sock.user.name || null
@@ -255,12 +338,10 @@ async function connect(number, session) {
         notifyOwner('✅ Aluth user kenek pair una: +' + number)
       }
     }
-
     if (connection === 'close') {
       session.connected = false
       const code = lastDisconnect?.error?.output?.statusCode
       console.log('Closed:', number.slice(-4), code)
-
       const unpaired = !state.creds.account && code !== DisconnectReason.restartRequired
       if (unpaired || code === DisconnectReason.loggedOut) {
         sessions.delete(number)
@@ -268,7 +349,6 @@ async function connect(number, session) {
         return
       }
       if (code === DisconnectReason.connectionReplaced) return
-
       setTimeout(() => run(number, session), code === DisconnectReason.restartRequired ? 500 : 5000)
     }
   })
@@ -278,9 +358,22 @@ async function connect(number, session) {
     for (const msg of messages) {
       try {
         if (msg.key.remoteJid === 'status@broadcast') {
-          if (!msg.key.fromMe) await autoReactStatus(sock, msg, session)
+          if (!msg.key.fromMe) {
+            if (cfg(session).seen) sock.readMessages([msg.key]).catch(() => {})
+            await autoReactStatus(sock, msg, session)
+          }
           continue
         }
+        // Kawruhari message ekak delete kala
+        if (msg.message?.protocolMessage?.type === REVOKE) {
+          await antiDelete(sock, session, msg)
+          continue
+        }
+        // Auto seen
+        if (!msg.key.fromMe && cfg(session).seen) {
+          sock.readMessages([msg.key]).catch(err => console.error('Seen error:', err.message))
+        }
+        remember(session, msg)
         await handle(number, sock, msg)
       } catch (err) {
         console.error('Message error:', err.message)
@@ -338,12 +431,10 @@ async function handle(number, sock, msg) {
   if (!msg.message) return
   const chat = msg.key.remoteJid
   if (chat === 'status@broadcast') return
-
   const selected = getInteractiveResponse(msg)?.id
   // Link wala capital/simple akuru wenas karanna bari, e nisa raw eka thiyaganna
   const raw = (selected || msg.message.conversation || msg.message.extendedTextMessage?.text || '').trim()
   const text = raw.toLowerCase()
-
   const own = msg.key.fromMe
   const session = sessions.get(number)
   if (session && raw) logMessage(session, own ? 'oyama' : (msg.pushName || 'kenek'), raw)
@@ -360,7 +451,6 @@ async function handle(number, sock, msg) {
   if (text === '.ping') return reply('pong 🏓')
   if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
   if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
-
   if (text === '.dl') return reply(downloadHelp)
 
   // .dp — vena kenekuge (bot ge account eke nam) profile photo eka
@@ -369,7 +459,6 @@ async function handle(number, sock, msg) {
     const quotedJid = msg.message?.extendedTextMessage?.contextInfo?.participant
     const spaceIdx = raw.indexOf(' ')
     const arg = spaceIdx === -1 ? '' : raw.slice(spaceIdx + 1).trim()
-
     let targetJid = quotedJid
     if (!targetJid && arg) {
       const num = toNumber(arg)
@@ -380,7 +469,6 @@ async function handle(number, sock, msg) {
       targetJid = chat
     }
     if (!targetJid) return reply('🖼️ Kage dp ekada one? .dp <number> danna, nathnam kenekuge message ekakata reply karala .dp ganna.')
-
     try {
       const url = await sock.profilePictureUrl(targetJid, 'image')
       await sock.sendMessage(chat, { image: { url }, caption: '📸 +' + targetJid.split('@')[0] }, { quoted: msg })
@@ -475,7 +563,6 @@ async function handle(number, sock, msg) {
   if (text === '.menu') {
     // .menu message ekata sticker reaction ekak
     await stickerReact(sock, chat, msg).catch(err => console.error('Sticker error:', err.message))
-
     const jid = own
       ? sock.user.id
       : [msg.key.participantAlt, msg.key.participant, msg.key.remoteJidAlt, chat]
@@ -489,7 +576,6 @@ async function handle(number, sock, msg) {
       '│ 🕒 Welawa: ' + now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo' }),
       '╰──────────────'
     ].join('\n')
-
     let photo
     try {
       photo = readFileSync(new URL('./menu.jpg', import.meta.url))
@@ -504,7 +590,6 @@ async function handle(number, sock, msg) {
 // ---------- Start ----------
 async function loadSessions() {
   await mkdir(AUTH_DIR, { recursive: true })
-
   // Kalin thibba eka session eka aluth folder ekata ganeema
   try {
     const creds = JSON.parse(await readFile(AUTH_DIR + '/creds.json', 'utf8'))
@@ -523,7 +608,7 @@ async function loadSessions() {
       await rm(dirOf(entry.name), { recursive: true, force: true })
       continue
     }
-    const session = {}
+    const session = { settings: await loadSettings(entry.name) }
     sessions.set(entry.name, session)
     run(entry.name, session)
   }
@@ -549,6 +634,7 @@ function guard(secret) {
     return false
   }
 }
+
 const inviteOk = guard(INVITE_CODE)
 const adminOk = guard(ADMIN_PASSWORD)
 
@@ -560,20 +646,18 @@ function json(res, code, data) {
 async function pair(form, res) {
   if (!inviteOk(form.get('invite') || '')) return json(res, 401, { error: 'Invite code waradiyi (naththam vinadi 15kin try karanna)' })
   if (form.get('consent') !== 'yes') return json(res, 400, { error: 'Kalin ekanga wenna ona' })
-
   const number = toNumber(form.get('number'))
   if (!/^[1-9]\d{8,14}$/.test(number)) return json(res, 400, { error: 'Number eka hariyata danna' })
   if (sessions.has(number)) return json(res, 409, { error: 'Me number eka danatamat pair wela, naththam pair wemin thiyenawa' })
   if (number !== OWNER && sessions.size >= MAX_USERS) return json(res, 409, { error: 'Users limit eka piri thiyenawa' })
 
-  const session = { isNew: true, ticket: randomUUID() }
+  const session = { isNew: true, ticket: randomUUID(), settings: { ...DEFAULT_SETTINGS } }
   sessions.set(number, session)
   const ready = new Promise((resolve, reject) => {
     session.onReady = resolve
     setTimeout(() => reject(new Error('timeout')), 30000)
   })
   run(number, session)
-
   try {
     await ready
     const code = await session.sock.requestPairingCode(number)
@@ -590,21 +674,39 @@ async function pair(form, res) {
 
 async function admin(form, res) {
   if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password waradiyi' })
+
   const remove = form.get('remove')
   if (remove && sessions.has(remove)) await removeSession(remove)
+
+  // Settings update (seen / antiDelete)
+  const set = form.get('set')
+  if (set && sessions.has(set)) {
+    const target = sessions.get(set)
+    const key = form.get('key')
+    const value = form.get('value')
+    const settings = cfg(target)
+    if (key === 'seen') settings.seen = value === 'on'
+    else if (key === 'antiDelete' && ['off', 'owner', 'chat'].includes(value)) settings.antiDelete = value
+    else return json(res, 400, { error: 'Setting eka wenas' })
+    await saveSettings(set, settings)
+    return json(res, 200, { ok: true })
+  }
+
   const view = form.get('view')
   if (view) {
     const session = sessions.get(view)
     if (!session) return json(res, 404, { error: 'Number eka hoyaganna baha' })
     return json(res, 200, { number: view, log: session.log || [] })
   }
+
   json(res, 200, {
     max: MAX_USERS,
     users: [...sessions].map(([number, s]) => ({
       number,
       connected: !!s.connected,
       name: s.profileName || null,
-      photo: s.profilePic || null
+      photo: s.profilePic || null,
+      settings: cfg(s)
     }))
   })
 }
