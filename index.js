@@ -63,6 +63,7 @@ const menu = {
           { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
           { id: '.dl', title: '📥 Tool', description: 'Play, YouTube, Facebook downloads' },
           { id: '.statusreact', title: '🎭 Status React', description: 'on/off karanna, emoji eka dapan ganna, tattuwa balanna' },
+          { id: '.dp', title: '🖼️ Dp', description: 'Venath kenekuge profile photo eka (number danna ho reply karanna)' },
           { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
           { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
         ]
@@ -357,6 +358,33 @@ async function handle(number, sock, msg) {
   if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
 
   if (text === '.dl') return reply(downloadHelp)
+
+  // .dp — vena kenekuge (bot ge account eke nam) profile photo eka
+  if (word === '.dp') {
+    await react(sock, chat, msg, '🖼️')
+    const quotedJid = msg.message?.extendedTextMessage?.contextInfo?.participant
+    const spaceIdx = raw.indexOf(' ')
+    const arg = spaceIdx === -1 ? '' : raw.slice(spaceIdx + 1).trim()
+
+    let targetJid = quotedJid
+    if (!targetJid && arg) {
+      const num = toNumber(arg)
+      if (!/^[1-9]\d{8,14}$/.test(num)) return reply('❌ Number eka nam hari podi waradiyi. Udahara: .dp 94771234567')
+      targetJid = num + '@s.whatsapp.net'
+    }
+    if (!targetJid && !chat.endsWith('@g.us') && chat !== number + '@s.whatsapp.net') {
+      targetJid = chat
+    }
+    if (!targetJid) return reply('🖼️ Kage dp ekada one? .dp <number> danna, nathnam kenekuge message ekakata reply karala .dp ganna.')
+
+    try {
+      const url = await sock.profilePictureUrl(targetJid, 'image')
+      await sock.sendMessage(chat, { image: { url }, caption: '📸 +' + targetJid.split('@')[0] }, { quoted: msg })
+    } catch {
+      await reply('❌ DP eka naha, nathnam balanna bari (privacy settings wenas karala thiyenawa).')
+    }
+    return
+  }
 
   const key = [number, chat, own ? 'me' : (msg.key.participant || chat)].join('|')
   let waiting = pending.get(key)
