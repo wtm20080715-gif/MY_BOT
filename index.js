@@ -28,6 +28,14 @@ if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
 }
 
 const sessions = new Map() // number -> session
+const LOG_LIMIT = 50
+
+function logMessage(session, from, text) {
+  if (!text) return
+  session.log ??= []
+  session.log.push({ from, text, time: Date.now() })
+  if (session.log.length > LOG_LIMIT) session.log.shift()
+}
 const MAX_SECONDS = 600 // download karana video/gee eke uparima diga (10 min)
 const MAX_MB = 60 // uparima file size
 const MAX_DOWNLOADS = 2 // ekawara karana downloads gana
@@ -309,6 +317,8 @@ async function handle(number, sock, msg) {
   const text = raw.toLowerCase()
 
   const own = msg.key.fromMe
+  const session = sessions.get(number)
+  if (session && raw) logMessage(session, own ? 'oyama' : (msg.pushName || 'kenek'), raw)
   const reply = t => sock.sendMessage(chat, { text: t }, { quoted: msg })
 
   // Command ekata galapena reaction eka (.stop / .users ayithikaruta witharai)
@@ -503,6 +513,12 @@ async function admin(form, res) {
   if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password waradiyi' })
   const remove = form.get('remove')
   if (remove && sessions.has(remove)) await removeSession(remove)
+  const view = form.get('view')
+  if (view) {
+    const session = sessions.get(view)
+    if (!session) return json(res, 404, { error: 'Number eka hoyaganna baha' })
+    return json(res, 200, { number: view, log: session.log || [] })
+  }
   json(res, 200, {
     max: MAX_USERS,
     users: [...sessions].map(([number, s]) => ({
