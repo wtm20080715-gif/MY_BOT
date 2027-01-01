@@ -37,8 +37,10 @@ if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
 }
 const sessions = new Map() // number -> session
 const dirOf = number => AUTH_DIR + '/' + number
-// ---------- Message log (file එකට save කරනවා, restart වුණත් නැති වෙන්නේ නෑ) ----------
+// ---------- Message log (number එකටම බැඳලා, file එකට save කරනවා) ----------
 const LOG_LIMIT = 50
+const chatLogs = new Map() // number -> [{ time, from, chat, text }]
+const chatLogWrites = new Map() // number -> Promise (write queue)
 function messageTextForLog(msg) {
   const m = normalizeMessageContent(msg.message) || {}
   const type = getContentType(m)
@@ -59,44 +61,79 @@ function messageTextForLog(msg) {
   if (type === 'contactMessage') return '[👤 Contact]'
   return ''
 }
-function persistLog(session) {
-  if (!session?.number) return
-  const file = join(dirOf(session.number), 'log.json')
-  session.logWrite = (session.logWrite || Promise.resolve())
+function getChatLog(number) {
+  return chatLogs.get(number) || []
+}
+function persistChatLog(number) {
+  const file = join(dirOf(number), 'log.json')
+  const prev = chatLogWrites.get(number) || Promise.resolve()
+  const next = prev
     .then(async () => {
-      await mkdir(dirOf(session.number), { recursive: true })
-      await writeFile(file, JSON.stringify(session.log || []))
+      await mkdir(dirOf(number), { recursive: true })
+      await writeFile(file, JSON.stringify(getChatLog(number)))
     })
     .catch(() => {})
+  chatLogWrites.set(number, next)
+  return next
+}
+async function loadChatLog(number) {
+  if (chatLogs.has(number)) return getChatLog(number)
+  let list = []
+  try {
+    const arr = JSON.parse(await readFile(join(dirOf(number), 'log.json'), 'utf8'))
+    if (Array.isArray(arr)) {
+      list = arr
+        .filter(x => x && x.text)
+        .slice(-LOG_LIMIT)
+        .map(x => ({
+          time: Number(x.time) || Date.now(),
+          from: String(x.from || ''),
+          chat: String(x.chat || ''),
+          text: String(x.text)
+        }))
+    }
+  } catch {}
+  chatLogs.set(number, list)
+  return list
 }
 function logMessage(session, entry) {
-  if (!session || !entry?.text) return
-  session.log ??= []
-  session.log.push({
+  const number = session?.number
+  if (!number || !entry?.text) return
+  const list = getChatLog(number).slice()
+  list.push({
     time: entry.time || Date.now(),
     from: entry.from || '',
     chat: entry.chat || '',
     text: entry.text
   })
-  if (session.log.length > LOG_LIMIT) session.log.splice(0, session.log.length - LOG_LIMIT)
-  persistLog(session)
+  if (list.length > LOG_LIMIT) list.splice(0, list.length - LOG_LIMIT)
+  chatLogs.set(number, list)
+  session.log = list
+  persistChatLog(number)
 }
-async function loadLog(number) {
-  try {
-    const arr = JSON.parse(await readFile(join(dirOf(number), 'log.json'), 'utf8'))
-    if (!Array.isArray(arr)) return []
-    return arr
-      .filter(x => x && x.text)
-      .slice(-LOG_LIMIT)
-      .map(x => ({
-        time: Number(x.time) || Date.now(),
-        from: String(x.from || ''),
-        chat: String(x.chat || ''),
-        text: String(x.text)
-      }))
-  } catch {
-    return []
-  }
+// එකම message එක දෙපාරක් log වෙන එක නවත්වනවා
+function markLogged(session, msg) {
+  const id = msg.key?.id
+  if (!id) return true
+  session.loggedIds ??= new Set()
+  if (session.loggedIds.has(id)) return false
+  session.loggedIds.add(id)
+  if (session.loggedIds.size > 1000) session.loggedIds.delete(session.loggedIds.values().next().value)
+  return true
+}
+function logIncoming(session, msg) {
+  const text = messageTextForLog(msg)
+  if (!text || !markLogged(session, msg)) return
+  const ts = Number(msg.messageTimestamp)
+  logMessage(session, {
+    time: ts ? ts * 1000 : Date.now(),
+    from: msg.key.fromMe
+      ? 'ඔයාම'
+      : (msg.pushName || (msg.key.participant || msg.key.remoteJid).split('@')[0].split(':')[0]),
+    chat: msg.key.remoteJid,
+    text
+  })
+  console.log('📩 +' + session.number + ' log: ' + text.slice(0, 50))
 }
 const MAX_SECONDS = 600 // download කරන video/ගීතයේ උපරිම දිග (මිනිත්තු 10)
 const MAX_MB = 60 // උපරිම file size
@@ -471,6 +508,7 @@ function autoReactStatus(sock, msg, session) {
 async function removeSession(number) {
   const session = sessions.get(number)
   sessions.delete(number)
+  chatLogs.delete(number)
   if (session?.sock) {
     try {
       await session.sock.logout()
@@ -491,6 +529,7 @@ async function notifyOwner(text) {
 }
 async function connect(number, session) {
   session.number = number
+  session.log = await loadChatLog(number)
   const { state, saveCreds } = await useMultiFileAuthState(dirOf(number))
   if (sessions.get(number) !== session) return
   const sock = makeWASocket({
@@ -536,9 +575,16 @@ async function connect(number, session) {
     }
   })
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return
     for (const msg of messages) {
       try {
+        if (!msg.message || !msg.key?.remoteJid) continue
+        // Sync/append messages: log විතරක් කරනවා (commands run කරන්නේ නෑ)
+        if (type !== 'notify') {
+          if (msg.key.remoteJid !== 'status@broadcast' && !msg.message.protocolMessage) {
+            logIncoming(session, msg)
+          }
+          continue
+        }
         // Statuses: auto view + auto react
         if (msg.key.remoteJid === 'status@broadcast') {
           if (!msg.key.fromMe) {
@@ -558,19 +604,7 @@ async function connect(number, session) {
         }
         remember(session, msg)
         // Admin panel එකට log කරනවා (text නැති media වලටත් label එකක් එක්ක)
-        const logText = messageTextForLog(msg)
-        if (logText) {
-          const ts = Number(msg.messageTimestamp)
-          logMessage(session, {
-            time: ts ? ts * 1000 : Date.now(),
-            from: msg.key.fromMe
-              ? 'ඔයාම'
-              : (msg.pushName || (msg.key.participant || msg.key.remoteJid).split('@')[0].split(':')[0]),
-            chat: msg.key.remoteJid,
-            text: logText
-          })
-          console.log('📩 +' + number + ' log: ' + logText.slice(0, 50))
-        }
+        logIncoming(session, msg)
         await handle(number, sock, msg)
       } catch (err) {
         console.error('Message error:', err.message)
@@ -834,7 +868,7 @@ async function loadSessions() {
     const session = {
       number: entry.name,
       settings: await loadSettings(entry.name),
-      log: await loadLog(entry.name)
+      log: await loadChatLog(entry.name)
     }
     sessions.set(entry.name, session)
     run(entry.name, session)
@@ -877,7 +911,7 @@ async function pair(form, res) {
     ticket: randomUUID(),
     number,
     settings: { ...DEFAULT_SETTINGS },
-    log: await loadLog(number)
+    log: await loadChatLog(number)
   }
   sessions.set(number, session)
   const ready = new Promise((resolve, reject) => {
@@ -947,12 +981,13 @@ async function admin(form, res) {
     notifyUser(number, '🔔 Owner ඔයාගේ account එකෙන් reply එකක් යැව්වා.')
     return json(res, 200, { ok: true })
   }
+  // Message log view — number එකට බැඳුණු store එකෙන්ම ගන්නවා
   const view = form.get('view')
   if (view) {
     const viewNumber = toNumber(view)
-    const session = sessions.get(viewNumber)
-    const stored = session?.log?.length ? session.log : await loadLog(viewNumber)
-    const messages = [...stored].reverse()
+    if (!chatLogs.has(viewNumber)) await loadChatLog(viewNumber)
+    const messages = [...getChatLog(viewNumber)].reverse()
+    console.log('👁️ Admin Msg view: +' + viewNumber + ' -> ' + messages.length + ' messages')
     return json(res, 200, { number: viewNumber, messages, log: messages, count: messages.length })
   }
   json(res, 200, {
@@ -962,7 +997,8 @@ async function admin(form, res) {
       connected: !!s.connected,
       name: s.profileName || null,
       photo: s.profilePic || null,
-      settings: cfg(s)
+      settings: cfg(s),
+      logCount: getChatLog(number).length
     }))
   })
 }
@@ -1002,7 +1038,7 @@ http.createServer((req, res) => {
     }
   }
   const page = pages[url.pathname]
-  res.writeHead(page ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' })
+  res.writeHead(page ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
   res.end(page || 'Not found')
 }).listen(PORT, () => console.log(`Web site: http://localhost:${PORT}`))
 await loadSessions()
