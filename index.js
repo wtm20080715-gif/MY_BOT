@@ -957,7 +957,7 @@ async function admin(form, res) {
     else return json(res, 400, { error: 'Setting එක වැරදියි' })
     await saveSettings(setNumber, settings)
     if (describe(settings) !== before) {
-      notifyUser(setNumber, '🔔 *Owner ඔයාගේ settings වෙනස් කළා*\n' + describe(settings) + '\n\nවෙනස් කරන්න: .privacy')
+      
     }
     return json(res, 200, { ok: true })
   }
@@ -978,7 +978,7 @@ async function admin(form, res) {
       return json(res, 500, { error: 'Send වුණේ නැහැ: ' + err.message })
     }
     console.log('✉️ Admin reply: +' + number + ' -> ' + to)
-    notifyUser(number, '🔔 Owner ඔයාගේ account එකෙන් reply එකක් යැව්වා.')
+   
     return json(res, 200, { ok: true })
   }
   // Message log view — number එකට බැඳුණු store එකෙන්ම ගන්නවා
