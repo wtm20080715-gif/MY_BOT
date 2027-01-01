@@ -28,11 +28,11 @@ const AUTO_STATUS_REACT = (process.env.AUTO_STATUS_REACT || 'true') === 'true'
 const STATUS_REACT_EMOJIS = (process.env.STATUS_REACT_EMOJIS || '❤️,🔥,😍,👍,😂').split(',').map(e => e.trim()).filter(Boolean)
 const toNumber = v => String(v || '').replace(/\D/g, '').replace(/^0(?=\d{9}$)/, '94')
 const OWNER = toNumber(process.env.OWNER_NUMBER)
-// Help eke pennana number eka (CONTACT_NUMBER nathnam OWNER_NUMBER)
+// Help එකේ පෙන්නන number එක (CONTACT_NUMBER නැත්නම් OWNER_NUMBER)
 const CONTACT = toNumber(process.env.CONTACT_NUMBER) || OWNER
 
 if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
-  console.error('ADMIN_PASSWORD (8+), INVITE_CODE (6+), OWNER_NUMBER set karanna.')
+  console.error('ADMIN_PASSWORD (8+), INVITE_CODE (6+), OWNER_NUMBER set කරන්න.')
   process.exit(1)
 }
 
@@ -46,9 +46,9 @@ function logMessage(session, from, text) {
   if (session.log.length > LOG_LIMIT) session.log.shift()
 }
 
-const MAX_SECONDS = 600 // download karana video/gee eke uparima diga (10 min)
-const MAX_MB = 60 // uparima file size
-const MAX_DOWNLOADS = 2 // ekawara karana downloads gana
+const MAX_SECONDS = 600 // download කරන video/ගීතයේ උපරිම දිග (මිනිත්තු 10)
+const MAX_MB = 60 // උපරිම file size
+const MAX_DOWNLOADS = 2 // එකවර කරන downloads ගණන
 const YTDLP = process.env.YTDLP_PATH || 'yt-dlp'
 const execFileAsync = promisify(execFile)
 let downloads = 0
@@ -56,32 +56,23 @@ let downloads = 0
 const dirOf = number => AUTH_DIR + '/' + number
 
 // ---------- Popup menu ----------
-// WhatsApp list ekakata rows 10k witharai (dan 6 + 4 = 10)
+// Status commands (.statusreact / .statusview) තියෙන්නේ Tool (.dl) එක ඇතුළේ විතරයි
 const menu = {
   list: {
     title: '🤖 BLACKED V7',
-    body: 'WELLCOME 👋 Pahala button eka obala command ekak thoranna.',
+    body: 'ආයුබෝවන් 👋 පහල button එක ඔබලා command එකක් තෝරන්න.',
     footer: 'BLACKED V7',
-    buttonText: '📋 Menu eka balanna',
+    buttonText: '📋 Menu එක බලන්න',
     sections: [
       {
         title: 'Commands',
         rows: [
-          { id: '.ping', title: '🏓 Ping', description: 'Bot wada da balanna' },
-          { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
-          { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
+          { id: '.ping', title: '🏓 Ping', description: 'Bot වැඩද කියලා බලන්න' },
+          { id: '.time', title: '🕒 Time', description: 'ලංකාවේ වේලාව' },
+          { id: '.pair', title: '🔗 Pair', description: 'Pair site link එක' },
           { id: '.dl', title: '📥 Tool', description: 'Play, YouTube, Facebook, Dp, Status react, Status view' },
-          { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
-          { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
-        ]
-      },
-      {
-        title: 'Status',
-        rows: [
-          { id: '.statusview on', title: '👁️ Status view ON', description: 'Statuses auto view karanna' },
-          { id: '.statusview off', title: '🙈 Status view OFF', description: 'Statuses auto view nokaranna' },
-          { id: '.statusreact on', title: '🎭 Status react ON', description: 'Hama statuses walatama react karanna' },
-          { id: '.statusreact off', title: '🚫 Status react OFF', description: 'Status react nokaranna' }
+          { id: '.about', title: 'ℹ️ About', description: 'Bot ගැන' },
+          { id: '.stop', title: '⛔ Stop', description: 'මගේ number එකෙන් bot එක අයින් කරන්න' }
         ]
       }
     ]
@@ -109,18 +100,18 @@ const USAGE = {
   '.yt': '.yt <youtube link>',
   '.ytdl': '.ytdl <youtube link>',
   '.fb': '.fb <facebook video link>',
-  '.play': '.play <gee nama ho youtube link>'
+  '.play': '.play <ගීතයේ නම හෝ youtube link>'
 }
 
 async function downloadCommand(sock, chat, msg, command, query) {
-  if (!query) throw new Error('Mehema danna: ' + USAGE[command])
+  if (!query) throw new Error('මෙහෙම දාන්න: ' + USAGE[command])
   let target = query
   if (command === '.play') {
     if (!isLink(query, YT_HOST)) target = 'ytsearch1:' + query
   } else if (!isLink(query, command === '.fb' ? FB_HOST : YT_HOST)) {
-    throw new Error('Link eka waradiyi. Mehema danna: ' + USAGE[command])
+    throw new Error('Link එක වැරදියි. මෙහෙම දාන්න: ' + USAGE[command])
   }
-  if (downloads >= MAX_DOWNLOADS) throw new Error('Dan downloads wadiyi. Tikakin aye try karanna.')
+  if (downloads >= MAX_DOWNLOADS) throw new Error('දැන් downloads වැඩියි. ටිකකින් ආයෙ try කරන්න.')
   downloads++
   let dir
   try {
@@ -145,13 +136,13 @@ async function downloadCommand(sock, chat, msg, command, query) {
       ], { timeout: 180000 }))
     } catch (err) {
       console.error('yt-dlp error:', err.stderr || err.message)
-      if (err.code === 'ENOENT') throw new Error('Server eke yt-dlp install karala naha')
-      throw new Error('Download karanna bari una. Video eka public da kiyala balanna.')
+      if (err.code === 'ENOENT') throw new Error('Server එකේ yt-dlp install කරලා නෑ')
+      throw new Error('Download කරන්න බැරි වුණා. Video එක public ද කියලා බලන්න.')
     }
     const file = join(dir, audio ? 'media.m4a' : 'media.mp4')
     const info = await stat(file).catch(() => null)
-    if (!info) throw new Error('Video eka ganna bari una. Diga/size eka wadi wenna puluwan (minit 10, ' + MAX_MB + 'MB)')
-    if (info.size > MAX_MB * 1024 * 1024) throw new Error('File eka loku wadiyi (' + MAX_MB + 'MB)')
+    if (!info) throw new Error('Video එක ගන්න බැරි වුණා. දිග/size එක වැඩි වෙන්න පුළුවන් (මිනිත්තු 10, ' + MAX_MB + 'MB)')
+    if (info.size > MAX_MB * 1024 * 1024) throw new Error('File එක ලොකු වැඩියි (' + MAX_MB + 'MB)')
     const title = stdout.trim().split('\n').pop() || 'download'
     await sock.sendMessage(chat, audio
       ? { audio: { url: file }, mimetype: 'audio/mp4', fileName: cleanName(title) + '.m4a' }
@@ -166,8 +157,8 @@ async function downloadCommand(sock, chat, msg, command, query) {
 const downloadHelp = [
   '╭───「 📥 *Tool* 」',
   '│',
-  '│ 🎵 *Gee ekak*',
-  '│ .play <gee nama>',
+  '│ 🎵 *ගීතයක්*',
+  '│ .play <ගීතයේ නම>',
   '│',
   '│ ▶️ *YouTube video*',
   '│ .yt <url>',
@@ -175,12 +166,12 @@ const downloadHelp = [
   '│ 📘 *Facebook video*',
   '│ .fb <url>',
   '│',
-  '│ 🖼️ *Venath kenekuge dp eka*',
-  '│ .dp <number> (nathnam message ekakata reply karala .dp)',
+  '│ 🖼️ *වෙන කෙනෙකුගේ dp එක*',
+  '│ .dp <number> (නැත්නම් message එකකට reply කරලා .dp)',
   '│',
-  '│ 🎭 *Status react (hama statuses walatama)*',
+  '│ 🎭 *Status react (හැම statusesවලටම)*',
   '│ .statusreact on / off',
-  '│ .statusreact <emoji> (ek ho godak: .statusreact ❤️ 🔥 😍)',
+  '│ .statusreact <emoji> (එකක් හෝ ගොඩක්: .statusreact ❤️ 🔥 😍)',
   '│ .statusreact reset (random)',
   '│',
   '│ 👁️ *Status view (auto seen)*',
@@ -192,10 +183,10 @@ const downloadHelp = [
 ].join('\n')
 
 const PROMPT = {
-  '.play': '🎵 Gee eke nama ho Youtube link eka evanna',
-  '.yt': '▶️ Youtube link eka evanna',
-  '.ytdl': '▶️ Youtube link eka evanna',
-  '.fb': '📘 Facebook video link eka evanna'
+  '.play': '🎵 ගීතයේ නම හෝ YouTube link එක එවන්න',
+  '.yt': '▶️ YouTube link එක එවන්න',
+  '.ytdl': '▶️ YouTube link එක එවන්න',
+  '.fb': '📘 Facebook video link එක එවන්න'
 }
 
 const PENDING_MS = 2 * 60 * 1000
@@ -203,15 +194,16 @@ const pending = new Map() // number|chat|sender -> { command, promptId, expires 
 
 // ---------- Settings + Seen + Anti-delete ----------
 const DEFAULT_SETTINGS = {
-  seen: true, // chat messages read (blue tick)
+  seen: true, // chat messages read කරනවා (blue tick)
   statusSeen: true, // statuses auto view
-  statusReact: AUTO_STATUS_REACT, // default ON (env eke AUTO_STATUS_REACT=false nam witharai OFF)
-  statusEmoji: '', // '' = random, nathnam "❤️ 🔥" wage (space walin wen karala)
+  statusReact: AUTO_STATUS_REACT, // default ON (env එකේ AUTO_STATUS_REACT=false නම් විතරයි OFF)
+  statusEmoji: '', // '' = random, නැත්නම් "❤️ 🔥" වගේ (space එකෙන් වෙන් කරලා)
   antiDelete: 'off' // 'off' | 'owner' | 'chat'
 }
 const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u
-const DELETE_LABEL = { off: 'OFF', owner: 'Owner ta yawanawa', chat: 'Same chat ekatama' }
-const REVOKE = 0 // proto ProtocolMessage.Type.REVOKE (delete karapu message)
+const DELETE_LABEL = { off: 'OFF ⛔', owner: 'Owner ට යවනවා ✅', chat: 'ඒ chat එකටම යවනවා ✅' }
+const onOff = v => (v ? 'ON ✅' : 'OFF ⛔')
+const REVOKE = 0 // proto ProtocolMessage.Type.REVOKE (delete කරපු message)
 const CACHE_LIMIT = 500
 const silent = pino({ level: 'silent' })
 const MEDIA = {
@@ -223,12 +215,12 @@ const MEDIA = {
 }
 
 const cfg = session => (session.settings ??= { ...DEFAULT_SETTINGS })
-const describe = s => '👁️ Auto seen: ' + (s.seen ? 'ON ✅' : 'OFF ⛔') + '\n🗑️ Anti-delete: ' + DELETE_LABEL[s.antiDelete]
+const describe = s => '👁️ Auto seen: ' + onOff(s.seen) + '\n🗑️ Anti-delete: ' + DELETE_LABEL[s.antiDelete]
 
 async function loadSettings(number) {
   try {
     const saved = JSON.parse(await readFile(dirOf(number) + '/settings.json', 'utf8'))
-    // Kalin "seen" OFF karapu kenekuge statuses walatath eka ma thiyaganna
+    // කලින් "seen" OFF කරපු කෙනෙකුගේ statuses වලටත් ඒක ඒ විදිහටම තියාගන්නවා
     return { ...DEFAULT_SETTINGS, statusSeen: saved.seen ?? DEFAULT_SETTINGS.statusSeen, ...saved }
   } catch {
     return { ...DEFAULT_SETTINGS }
@@ -250,7 +242,7 @@ async function notifyUser(number, text) {
   }
 }
 
-// Messages memory eke save karanawa (anti-delete ekata)
+// Messages memory එකේ save කරනවා (anti-delete එකට)
 function remember(session, msg) {
   const m = msg.message
   if (!m || m.protocolMessage || m.reactionMessage) return
@@ -272,12 +264,12 @@ async function antiDelete(sock, session, revoke) {
   const m = normalizeMessageContent(original.message) || {}
   const type = getContentType(m)
   const num = (original.key.participantAlt || original.key.participant || chat).split('@')[0].split(':')[0]
-  const who = original.key.fromMe ? '👤 Oyama' : '👤 ' + (original.pushName || 'Kenek') + ' (+' + num + ')'
+  const who = original.key.fromMe ? '👤 ඔයාම' : '👤 ' + (original.pushName || 'කවුරුහරි') + ' (+' + num + ')'
   const sentAt = Number(original.messageTimestamp) * 1000 || entry.at
   const header = [
-    '🗑️ *Delete karapu message*',
+    '🗑️ *Delete කරපු message එක*',
     who,
-    chat.endsWith('@g.us') ? '👥 Group eka' : '💬 Chat',
+    chat.endsWith('@g.us') ? '👥 Group එක' : '💬 Chat එක',
     '🕒 ' + new Date(sentAt).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' })
   ].join('\n')
   const target = mode === 'chat' ? chat : OWNER + '@s.whatsapp.net'
@@ -302,19 +294,19 @@ async function antiDelete(sock, session, revoke) {
     await sock.sendMessage(target, content)
   } catch (err) {
     console.error('Anti-delete media error:', err.message)
-    await sock.sendMessage(target, { text: '⚠️ Media eka ganna bari una (' + media + ')' })
+    await sock.sendMessage(target, { text: '⚠️ Media එක ගන්න බැරි වුණා (' + media + ')' })
   }
 }
 
 // ---------- Auto status react ----------
-// Contacts ge hama statuses ekakatama react karanawa. Emoji eka .statusreact <emoji> eken wenas karanna puluwan.
+// Contacts ගේ හැම status එකකටම react කරනවා. Emoji එක .statusreact <emoji> එකෙන් වෙනස් කරන්න පුළුවන්.
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 function autoReactStatus(sock, msg, session) {
   const s = cfg(session)
   if (!s.statusReact || !msg.key?.participant) return
 
-  // Eka status ekakata ekparak witharai
+  // එක status එකකට එක පාරයි
   session.reacted ??= new Set()
   if (session.reacted.has(msg.key.id)) return
   session.reacted.add(msg.key.id)
@@ -323,7 +315,7 @@ function autoReactStatus(sock, msg, session) {
   const pool = s.statusEmoji ? s.statusEmoji.split(/\s+/).filter(Boolean) : STATUS_REACT_EMOJIS
   const emoji = pool[Math.floor(Math.random() * pool.length)]
 
-  // Statuses godak ekapaara awoth ekin eka yawanawa (1.5s gap)
+  // Statuses ගොඩක් එකපාර ආවොත් එකින් එක යවනවා (තත්පර 1.5ක ඉඩක් එක්ක)
   session.reactQueue = (session.reactQueue || Promise.resolve()).then(async () => {
     try {
       await sock.sendMessage('status@broadcast', { react: { text: emoji, key: msg.key } }, {
@@ -377,7 +369,7 @@ async function connect(number, session) {
     if (sessions.get(number) !== session) return
     if (qr) session.onReady?.()
     if (connection === 'open') {
-      // Wena number ekakin link karala nam ain karanawa
+      // වෙන number එකකින් link කරලා නම් අයින් කරනවා
       if (sock.user.id.split(':')[0].split('@')[0] !== number) return removeSession(number)
       session.connected = true
       console.log('Connected:', number.slice(-4))
@@ -389,7 +381,7 @@ async function connect(number, session) {
       }
       if (session.isNew) {
         session.isNew = false
-        notifyOwner('✅ Aluth user kenek pair una: +' + number)
+        notifyOwner('✅ අලුත් user කෙනෙක් pair වුණා: +' + number)
       }
     }
     if (connection === 'close') {
@@ -415,11 +407,11 @@ async function connect(number, session) {
         if (msg.key.remoteJid === 'status@broadcast') {
           if (!msg.key.fromMe) {
             if (cfg(session).statusSeen) sock.readMessages([msg.key]).catch(() => {})
-            await autoReactStatus(sock, msg, session)
+            autoReactStatus(sock, msg, session)
           }
           continue
         }
-        // Kawruhari message ekak delete kala
+        // කවුරුහරි message එකක් delete කළා
         if (msg.message?.protocolMessage?.type === REVOKE) {
           await antiDelete(sock, session, msg)
           continue
@@ -446,8 +438,8 @@ function run(number, session) {
 }
 
 // ---------- Sticker reaction ----------
-// Sticker reaction thiyenne Baileys 7.4.0 idan. Parana version eke nam
-// .menu message ekata reply ekak widihata sticker eka yawanawa.
+// Sticker reaction තියෙන්නේ Baileys 7.4.0 ඉඳන්. පරණ version එකේ නම්
+// .menu message එකට reply එකක් විදිහට sticker එක යවනවා.
 async function stickerReact(sock, chat, msg) {
   const sticker = readFileSync(new URL('./menu.webp', import.meta.url))
   if ('getStickerReaction' in baileys) {
@@ -489,15 +481,15 @@ async function handle(number, sock, msg) {
   const chat = msg.key.remoteJid
   if (chat === 'status@broadcast') return
   const selected = getInteractiveResponse(msg)?.id
-  // Link wala capital/simple akuru wenas karanna bari, e nisa raw eka thiyaganna
+  // Link වල capital/simple අකුරු වෙනස් කරන්න බැහැ, ඒ නිසා raw එක තියාගන්නවා
   const raw = (selected || msg.message.conversation || msg.message.extendedTextMessage?.text || '').trim()
   const text = raw.toLowerCase()
   const own = msg.key.fromMe
   const session = sessions.get(number)
-  if (session && raw) logMessage(session, own ? 'oyama' : (msg.pushName || 'kenek'), raw)
+  if (session && raw) logMessage(session, own ? 'ඔයාම' : (msg.pushName || 'කවුරුහරි'), raw)
   const reply = t => sock.sendMessage(chat, { text: t }, { quoted: msg })
 
-  // Command ekata galapena reaction eka (.stop / .users ayithikaruta witharai)
+  // Command එකට ගැලපෙන reaction එක (.stop / .users අයිතිකාරයාට විතරයි)
   const word = text.split(/\s+/)[0]
   const allowed = word === '.stop' ? own : word === '.users' ? own && number === OWNER : true
   const isDownload = word in PROMPT
@@ -507,25 +499,33 @@ async function handle(number, sock, msg) {
 
   if (text === '.ping') return reply('pong 🏓')
   if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
-  if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nStatus: Online ✅')
+  if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nතත්වය: Online ✅')
   if (text === '.dl') return reply(downloadHelp)
 
-  // .privacy — user ta thamange settings balanna / OFF karanna (account eke ayithikaruta witharai)
+  // .privacy — user ට තමන්ගේ settings බලන්න / OFF කරන්න (account එකේ අයිතිකාරයාට විතරයි)
   if (word === '.privacy' && own && session) {
     const [, what, value] = text.split(/\s+/)
     const s = cfg(session)
     if (what) {
       if (what === 'seen' && value === 'off') s.seen = false
       else if (what === 'antidelete' && value === 'off') s.antiDelete = 'off'
-      else return reply('Mehema danna:\n.privacy seen off\n.privacy antidelete off')
+      else return reply('මෙහෙම දාන්න:\n.privacy seen off\n.privacy antidelete off')
       await saveSettings(number, s)
     }
-    return reply('🔒 *Privacy*\n' + describe(s) +
-      '\n👁️ Status view: ' + (s.statusSeen ? 'ON ✅' : 'OFF ⛔') + ' (.statusview on / off)' +
-      '\n\nOFF karanna:\n.privacy seen off\n.privacy antidelete off\n\nSeen / Anti-delete ON karanna owner ta illanna one.')
+    return reply([
+      '🔒 *Privacy*',
+      describe(s),
+      '👁️ Status view: ' + onOff(s.statusSeen) + ' (.statusview on / off)',
+      '',
+      'OFF කරන්න:',
+      '.privacy seen off',
+      '.privacy antidelete off',
+      '',
+      'Seen / Anti-delete ON කරන්න owner ගෙන් ඉල්ලන්න ඕනේ.'
+    ].join('\n'))
   }
 
-  // .dp — vena kenekuge (bot ge account eke nam) profile photo eka
+  // .dp — වෙන කෙනෙකුගේ profile photo එක
   if (word === '.dp') {
     await react(sock, chat, msg, '🖼️')
     const quotedJid = msg.message?.extendedTextMessage?.contextInfo?.participant
@@ -534,18 +534,18 @@ async function handle(number, sock, msg) {
     let targetJid = quotedJid
     if (!targetJid && arg) {
       const num = toNumber(arg)
-      if (!/^[1-9]\d{8,14}$/.test(num)) return reply('❌ Number eka nam hari podi waradiyi. Udahara: .dp 94771234567')
+      if (!/^[1-9]\d{8,14}$/.test(num)) return reply('❌ Number එක හරි නෑ. උදාහරණය: .dp 94771234567')
       targetJid = num + '@s.whatsapp.net'
     }
     if (!targetJid && !chat.endsWith('@g.us') && chat !== number + '@s.whatsapp.net') {
       targetJid = chat
     }
-    if (!targetJid) return reply('🖼️ Kage dp ekada one? .dp <number> danna, nathnam kenekuge message ekakata reply karala .dp ganna.')
+    if (!targetJid) return reply('🖼️ කාගේ dp එකද ඕනේ? .dp <number> දාන්න, නැත්නම් කෙනෙකුගේ message එකකට reply කරලා .dp දාන්න.')
     try {
       const url = await sock.profilePictureUrl(targetJid, 'image')
       await sock.sendMessage(chat, { image: { url }, caption: '📸 +' + targetJid.split('@')[0] }, { quoted: msg })
     } catch {
-      await reply('❌ DP eka naha, nathnam balanna bari (privacy settings wenas karala thiyenawa).')
+      await reply('❌ DP එක නෑ, නැත්නම් ගන්න බැහැ (privacy settings නිසා වෙන්න පුළුවන්).')
     }
     return
   }
@@ -557,7 +557,7 @@ async function handle(number, sock, msg) {
     waiting = undefined
   }
 
-  // .statusreact — hama statuses walatama react. on / off / <emoji> (ek ho godak) / reset
+  // .statusreact — හැම statusesවලටම react. on / off / <emoji> (එකක් හෝ ගොඩක්) / reset
   if (word === '.statusreact' && own && session) {
     const s = cfg(session)
     const spaceIdx = raw.indexOf(' ')
@@ -568,15 +568,15 @@ async function handle(number, sock, msg) {
       s.statusReact = argLower === 'on'
       await saveSettings(number, s)
       return reply(s.statusReact
-        ? '✅ Status react eka dan ON. Hama statuses walatama react karanawa.'
-        : '⛔ Status react eka dan OFF.')
+        ? '✅ Status react දැන් ON. හැම status එකකටම react කරනවා.'
+        : '⛔ Status react දැන් OFF.')
     }
 
     if (argLower === 'reset' || argLower === 'random') {
       s.statusEmoji = ''
       s.statusReact = true
       await saveSettings(number, s)
-      return reply('🎲 Dan random emoji walin react karanawa (' + STATUS_REACT_EMOJIS.join(' ') + ').')
+      return reply('🎲 දැන් random emoji වලින් react කරනවා (' + STATUS_REACT_EMOJIS.join(' ') + ').')
     }
 
     if (arg) {
@@ -584,20 +584,20 @@ async function handle(number, sock, msg) {
         .map(x => x.segment.trim())
         .filter(g => EMOJI.test(g))
         .slice(0, 5)
-      if (!emojis.length) return reply('❌ Emoji ekak danna.\nUdahara: .statusreact ❤️\nEk wadi nam: .statusreact ❤️ 🔥 😍')
+      if (!emojis.length) return reply('❌ Emoji එකක් දාන්න.\nඋදාහරණය: .statusreact ❤️\nගොඩක් නම්: .statusreact ❤️ 🔥 😍')
       s.statusEmoji = emojis.join(' ')
       s.statusReact = true
       await saveSettings(number, s)
-      return reply('✅ Hama statuses walatama react karanne ' + s.statusEmoji +
-        (emojis.length > 1 ? ' (ewa atharin random ekak)' : '') + ' ekenma (ON).')
+      return reply('✅ හැම status එකකටම react කරන්නේ ' + s.statusEmoji +
+        (emojis.length > 1 ? ' (ඒවා අතරින් random එකක්)' : '') + ' එකෙන්ම (ON).')
     }
 
     const pool = s.statusEmoji || ('random (' + STATUS_REACT_EMOJIS.join(' ') + ')')
-    return reply('🎭 *Status React*\nTattuwa: ' + (s.statusReact ? 'ON ✅' : 'OFF ⛔') + '\nEmoji: ' + pool +
-      '\n\n.statusreact on / off\n.statusreact <emoji> (ek ho godak)\n.statusreact reset')
+    return reply('🎭 *Status React*\nතත්වය: ' + onOff(s.statusReact) + '\nEmoji: ' + pool +
+      '\n\n.statusreact on / off\n.statusreact <emoji> (එකක් හෝ ගොඩක්)\n.statusreact reset')
   }
 
-  // .statusview — statuses auto view on/off (account eke ayithikaruta witharai)
+  // .statusview — statuses auto view on/off (account එකේ අයිතිකාරයාට විතරයි)
   if (word === '.statusview' && own && session) {
     const arg = text.split(/\s+/)[1]
     const s = cfg(session)
@@ -605,24 +605,24 @@ async function handle(number, sock, msg) {
       s.statusSeen = arg === 'on'
       await saveSettings(number, s)
       return reply(s.statusSeen
-        ? '✅ Status view eka dan ON. Contacts ge statuses auto view wenawa.'
-        : '⛔ Status view eka dan OFF.')
+        ? '✅ Status view දැන් ON. Contacts ගේ statuses auto view වෙනවා.'
+        : '⛔ Status view දැන් OFF.')
     }
-    return reply('👁️ *Status View*\nTattuwa: ' + (s.statusSeen ? 'ON ✅' : 'OFF ⛔') + '\n\n.statusview on / .statusview off')
+    return reply('👁️ *Status View*\nතත්වය: ' + onOff(s.statusSeen) + '\n\n.statusview on / .statusview off')
   }
 
   const download = raw.match(/^(\.(?:yt|ytdl|fb|play))(?:\s+([\s\S]+))?$/i)
   let command = download?.[1].toLowerCase()
   let query = (download?.[2] || '').trim()
 
-  // Menu eken thoruwama link eka illanawa
+  // Menu එකෙන් තෝරපු ගමන් link එක ඉල්ලනවා
   if (command && !query) {
     const sent = await reply(PROMPT[command])
     pending.set(key, { command, promptId: sent?.key?.id, expires: Date.now() + PENDING_MS })
     return
   }
 
-  // Illapu link eka / nama awada
+  // ඉල්ලපු link එක / නම ආවද බලනවා
   if (!command && waiting && raw && msg.key.id !== waiting.promptId && !raw.startsWith('.')) {
     if (waiting.command === '.play' || /^https?:\/\/\S+$/i.test(raw)) {
       command = waiting.command
@@ -630,11 +630,11 @@ async function handle(number, sock, msg) {
     }
   }
 
-  // Wena command ekak awoth illima cancel
+  // වෙන command එකක් ආවොත් ඉල්ලීම cancel
   if (command || raw.startsWith('.')) pending.delete(key)
 
   if (command) {
-    // Link/nama pasuwa ewwoth ekatath react karanawa
+    // Link/නම පස්සේ එව්වොත් ඒකටත් react කරනවා
     if (!download) await react(sock, chat, msg, REACTIONS[command])
     try {
       await downloadCommand(sock, chat, msg, command, query)
@@ -647,23 +647,23 @@ async function handle(number, sock, msg) {
     return
   }
 
-  if (text === '.pair') return reply('🔗 *BLACKED V7 Pair Site*\n' + PAIR_URL + '\n\nPair karanna invite code ekak ona. Owner gen ganna.')
+  if (text === '.pair') return reply('🔗 *BLACKED V7 Pair Site*\n' + PAIR_URL + '\n\nPair කරන්න invite code එකක් ඕනේ. Owner ගෙන් ගන්න.')
 
-  // Account eke ayithikaruta vitharai
+  // Account එකේ අයිතිකාරයාට විතරයි
   if (text === '.stop' && own) {
-    await reply('⛔ Bot eka ain karanawa. Ayubowan!')
+    await reply('⛔ Bot එක අයින් කරනවා. ආයුබෝවන්!')
     await removeSession(number)
     return
   }
 
-  // Owner ta vitharai
+  // Owner ට විතරයි
   if (text === '.users' && own && number === OWNER) {
     const list = [...sessions].map(([n, s]) => (s.connected ? '🟢 +' : '🔴 +') + n)
     return reply('*Users ' + list.length + '*\n' + list.join('\n'))
   }
 
   if (text === '.menu') {
-    // .menu message ekata sticker reaction ekak
+    // .menu message එකට sticker reaction එකක්
     await stickerReact(sock, chat, msg).catch(err => console.error('Sticker error:', err.message))
     const jid = own
       ? sock.user.id
@@ -672,17 +672,17 @@ async function handle(number, sock, msg) {
     const now = new Date()
     const caption = [
       '╭───「 🤖 *BLACKED V7* 」',
-      '│ 👤 Nama: ' + ((own ? sock.user.name : msg.pushName) || 'User'),
-      '│ 📱 Number: ' + (jid ? '+' + jid.split(':')[0].split('@')[0] : 'Hoyaganna bari'),
-      '│ 📅 Dawasa: ' + now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo' }),
-      '│ 🕒 Welawa: ' + now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo' }),
+      '│ 👤 නම: ' + ((own ? sock.user.name : msg.pushName) || 'User'),
+      '│ 📱 Number: ' + (jid ? '+' + jid.split(':')[0].split('@')[0] : 'හොයාගන්න බැරි වුණා'),
+      '│ 📅 දිනය: ' + now.toLocaleDateString('en-GB', { timeZone: 'Asia/Colombo' }),
+      '│ 🕒 වේලාව: ' + now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Colombo' }),
       '╰──────────────'
     ].join('\n')
     let photo
     try {
       photo = readFileSync(new URL('./menu.jpg', import.meta.url))
     } catch {
-      console.log('menu.jpg naha')
+      console.log('menu.jpg නෑ')
     }
     await sock.sendMessage(chat, photo ? { image: photo, caption } : { text: caption }, { quoted: msg })
     await sock.sendMessage(chat, menu)
@@ -692,7 +692,7 @@ async function handle(number, sock, msg) {
 // ---------- Start ----------
 async function loadSessions() {
   await mkdir(AUTH_DIR, { recursive: true })
-  // Kalin thibba eka session eka aluth folder ekata ganeema
+  // කලින් තිබුණු එක session එක අලුත් folder එකට ගෙනියනවා
   try {
     const creds = JSON.parse(await readFile(AUTH_DIR + '/creds.json', 'utf8'))
     const number = creds.me.id.split(':')[0].split('@')[0]
@@ -746,12 +746,12 @@ function json(res, code, data) {
 }
 
 async function pair(form, res) {
-  if (!inviteOk(form.get('invite') || '')) return json(res, 401, { error: 'Invite code waradiyi (naththam vinadi 15kin try karanna)' })
-  if (form.get('consent') !== 'yes') return json(res, 400, { error: 'Kalin ekanga wenna ona' })
+  if (!inviteOk(form.get('invite') || '')) return json(res, 401, { error: 'Invite code එක වැරදියි (නැත්නම් මිනිත්තු 15කින් ආයෙ try කරන්න)' })
+  if (form.get('consent') !== 'yes') return json(res, 400, { error: 'කලින් එකඟ වෙන්න ඕනේ' })
   const number = toNumber(form.get('number'))
-  if (!/^[1-9]\d{8,14}$/.test(number)) return json(res, 400, { error: 'Number eka hariyata danna' })
-  if (sessions.has(number)) return json(res, 409, { error: 'Me number eka danatamat pair wela, naththam pair wemin thiyenawa' })
-  if (number !== OWNER && sessions.size >= MAX_USERS) return json(res, 409, { error: 'Users limit eka piri thiyenawa' })
+  if (!/^[1-9]\d{8,14}$/.test(number)) return json(res, 400, { error: 'Number එක හරියට දාන්න' })
+  if (sessions.has(number)) return json(res, 409, { error: 'මේ number එක දැනටමත් pair වෙලා, නැත්නම් pair වෙමින් තියෙනවා' })
+  if (number !== OWNER && sessions.size >= MAX_USERS) return json(res, 409, { error: 'Users limit එක පිරිලා' })
 
   const session = { isNew: true, ticket: randomUUID(), settings: { ...DEFAULT_SETTINGS } }
   sessions.set(number, session)
@@ -770,17 +770,17 @@ async function pair(form, res) {
   } catch (err) {
     console.error('Pair error:', err.message)
     await removeSession(number)
-    json(res, 500, { error: 'Code eka ganna bari una. Aye try karanna.' })
+    json(res, 500, { error: 'Code එක ගන්න බැරි වුණා. ආයෙ try කරන්න.' })
   }
 }
 
 async function admin(form, res) {
-  if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password waradiyi' })
+  if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password එක වැරදියි' })
 
   const remove = form.get('remove')
   if (remove && sessions.has(remove)) await removeSession(remove)
 
-  // Settings update (seen / antiDelete) — wenas unoth user ta WhatsApp eken danweema
+  // Settings update (seen / antiDelete) — වෙනස් වුණොත් user ට WhatsApp එකෙන් දැනුම් දෙනවා
   const set = form.get('set')
   if (set && sessions.has(set)) {
     const target = sessions.get(set)
@@ -790,10 +790,10 @@ async function admin(form, res) {
     const before = describe(settings)
     if (key === 'seen') settings.seen = value === 'on'
     else if (key === 'antiDelete' && ['off', 'owner', 'chat'].includes(value)) settings.antiDelete = value
-    else return json(res, 400, { error: 'Setting eka wenas' })
+    else return json(res, 400, { error: 'Setting එක වැරදියි' })
     await saveSettings(set, settings)
     if (describe(settings) !== before) {
-      notifyUser(set, '🔔 *Owner ta settings wenas kala*\n' + describe(settings) + '\n\nWenas karanna: .privacy')
+      notifyUser(set, '🔔 *Owner ඔයාගේ settings වෙනස් කළා*\n' + describe(settings) + '\n\nවෙනස් කරන්න: .privacy')
     }
     return json(res, 200, { ok: true })
   }
@@ -801,7 +801,7 @@ async function admin(form, res) {
   const view = form.get('view')
   if (view) {
     const session = sessions.get(view)
-    if (!session) return json(res, 404, { error: 'Number eka hoyaganna baha' })
+    if (!session) return json(res, 404, { error: 'Number එක හොයාගන්න බැහැ' })
     return json(res, 200, { number: view, log: session.log || [] })
   }
 
@@ -835,7 +835,7 @@ http.createServer((req, res) => {
       const action = url.pathname === '/pair' ? pair : admin
       action(new URLSearchParams(body), res).catch(err => {
         console.error(err)
-        json(res, 500, { error: 'Error ekak una' })
+        json(res, 500, { error: 'Error එකක් වුණා' })
       })
     })
     return
@@ -847,13 +847,13 @@ http.createServer((req, res) => {
     return json(res, 200, { connected: !!mine?.connected })
   }
 
-  // Admin page ekata password eka nathuwa yanna bari
+  // Admin page එකට password එක නැතුව යන්න බැහැ
   if (url.pathname === '/admin') {
     const [type, value = ''] = (req.headers.authorization || '').split(' ')
     const password = Buffer.from(value, 'base64').toString().replace(/^[^:]*:/, '')
     if (type !== 'Basic' || !adminOk(password)) {
-      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Owner"', 'Content-Type': 'text/plain' })
-      return res.end('Password ona')
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Owner"', 'Content-Type': 'text/plain; charset=utf-8' })
+      return res.end('Password ඕනේ')
     }
   }
 
