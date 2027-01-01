@@ -196,7 +196,7 @@ const downloadHelp = [
   '│',
   '│ 🎭 *Status react (හැම statusesවලටම)*',
   '│ .statusreact on / off',
-  '│ .statusreact <emoji> (❤️ 🔥 😍)',
+  '│ .statusreact <emoji> (එකක් හෝ ගොඩක්: .statusreact ❤️ 🔥 😍)',
   '│ .statusreact reset (random)',
   '│',
   '│ 👁️ *Status view (auto seen)*',
@@ -451,7 +451,7 @@ async function stickerReact(sock, chat, msg) {
 }
 // ---------- Command reactions ----------
 const REACTIONS = {
-  '.menu': '',
+  '.menu': '📋',
   '.ping': '🏓',
   '.time': '🕒',
   '.about': 'ℹ️',
