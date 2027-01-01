@@ -16,6 +16,8 @@ const INVITE_CODE = process.env.INVITE_CODE || ''
 const PAIR_URL = process.env.PAIR_URL || 'https://2eagf0g9v2xq-production-fsc13ox8.us-central1.suga.run'
 const AUTH_DIR = process.env.AUTH_DIR || './auth'
 const MAX_USERS = Number(process.env.MAX_USERS) || 3
+const AUTO_STATUS_REACT = (process.env.AUTO_STATUS_REACT || 'true') === 'true'
+const STATUS_REACT_EMOJIS = (process.env.STATUS_REACT_EMOJIS || '❤️,🔥,😍,👍,😂').split(',').map(e => e.trim()).filter(Boolean)
 
 const toNumber = v => String(v || '').replace(/\D/g, '').replace(/^0(?=\d{9}$)/, '94')
 const OWNER = toNumber(process.env.OWNER_NUMBER)
@@ -60,6 +62,7 @@ const menu = {
           { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
           { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
           { id: '.dl', title: '📥 Tool', description: 'Play, YouTube, Facebook downloads' },
+          { id: '.statusreact', title: '🎭 Status React', description: 'on/off karanna, emoji eka dapan ganna, tattuwa balanna' },
           { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
           { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
         ]
@@ -172,6 +175,21 @@ const PROMPT = {
 const PENDING_MS = 2 * 60 * 1000
 const pending = new Map() // number|chat|sender -> { command, promptId, expires }
 
+// ---------- Auto status react ----------
+// Mage contacts ge statuses ekata automatically emoji reaction ekak dapanawa.
+async function autoReactStatus(sock, msg, session) {
+  if (!AUTO_STATUS_REACT || !msg.key?.participant) return
+  if (session && session.statusReactOn === false) return
+  const emoji = session?.statusEmoji || STATUS_REACT_EMOJIS[Math.floor(Math.random() * STATUS_REACT_EMOJIS.length)]
+  try {
+    await sock.sendMessage('status@broadcast', { react: { text: emoji, key: msg.key } }, {
+      statusJidList: [msg.key.participant, sock.user.id]
+    })
+  } catch (err) {
+    console.error('Status react error:', err.message)
+  }
+}
+
 // ---------- Sessions ----------
 async function removeSession(number) {
   const session = sessions.get(number)
@@ -254,6 +272,10 @@ async function connect(number, session) {
     if (type !== 'notify') return
     for (const msg of messages) {
       try {
+        if (msg.key.remoteJid === 'status@broadcast') {
+          if (!msg.key.fromMe) await autoReactStatus(sock, msg, session)
+          continue
+        }
         await handle(number, sock, msg)
       } catch (err) {
         console.error('Message error:', err.message)
@@ -289,6 +311,7 @@ const REACTIONS = {
   '.about': 'ℹ️',
   '.pair': '🔗',
   '.dl': '📥',
+  '.statusreact': '🎭',
   '.play': '🎵',
   '.yt': '▶️',
   '.ytdl': '▶️',
@@ -340,6 +363,30 @@ async function handle(number, sock, msg) {
   if (waiting && Date.now() > waiting.expires) {
     pending.delete(key)
     waiting = undefined
+  }
+
+  // .statusreact — on/off karanawa, emoji eka dapan ganawa, nathnam dan thiyena tattuwa balanawa
+  if (word === '.statusreact' && own && session) {
+    const spaceIdx = raw.indexOf(' ')
+    const arg = spaceIdx === -1 ? '' : raw.slice(spaceIdx + 1).trim()
+    const argLower = arg.toLowerCase()
+    if (argLower === 'on') {
+      session.statusReactOn = true
+      return reply('✅ Status react eka dan ON.')
+    }
+    if (argLower === 'off') {
+      session.statusReactOn = false
+      return reply('⛔ Status react eka dan OFF.')
+    }
+    if (arg && !argLower.startsWith('.')) {
+      session.statusEmoji = arg.split(/\s+/)[0].slice(0, 8)
+      session.statusReactOn = true
+      return reply('✅ Dan statuses walata react karanne ' + session.statusEmoji + ' ekenma (ON).')
+    }
+    const on = session.statusReactOn !== false
+    const emoji = session.statusEmoji || ('random (' + STATUS_REACT_EMOJIS.join(' ') + ')')
+    return reply('🎭 *Status React*\nTattuwa: ' + (on ? 'ON ✅' : 'OFF ⛔') + '\nEmoji: ' + emoji +
+      '\n\n.statusreact on / .statusreact off / .statusreact <emoji>')
   }
 
   const download = raw.match(/^(\.(?:yt|ytdl|fb|play))(?:\s+([\s\S]+))?$/i)
