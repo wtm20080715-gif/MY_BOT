@@ -30,30 +30,40 @@ const toNumber = v => String(v || '').replace(/\D/g, '').replace(/^0(?=\d{9}$)/,
 const OWNER = toNumber(process.env.OWNER_NUMBER)
 // Help එකේ පෙන්නන number එක (CONTACT_NUMBER නැත්නම් OWNER_NUMBER)
 const CONTACT = toNumber(process.env.CONTACT_NUMBER) || OWNER
-
 if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
   console.error('ADMIN_PASSWORD (8+), INVITE_CODE (6+), OWNER_NUMBER set කරන්න.')
   process.exit(1)
 }
-
 const sessions = new Map() // number -> session
 const LOG_LIMIT = 50
-
 function logMessage(session, from, text) {
   if (!text) return
   session.log ??= []
   session.log.push({ from, text, time: Date.now() })
   if (session.log.length > LOG_LIMIT) session.log.shift()
 }
-
 const MAX_SECONDS = 600 // download කරන video/ගීතයේ උපරිම දිග (මිනිත්තු 10)
 const MAX_MB = 60 // උපරිම file size
 const MAX_DOWNLOADS = 2 // එකවර කරන downloads ගණන
 const YTDLP = process.env.YTDLP_PATH || 'yt-dlp'
 const execFileAsync = promisify(execFile)
 let downloads = 0
-
 const dirOf = number => AUTH_DIR + '/' + number
+
+// yt-dlp අලුත් version එකේ YouTube JS challenge එකට --js-runtimes ඕනේ.
+// පරණ version එකේ ඒ flag එක නැත්නම් ඒක නැතුවම ආයෙ try කරනවා.
+async function runYtDlp(args) {
+  const opts = { timeout: 180000, maxBuffer: 10 * 1024 * 1024 }
+  try {
+    return await execFileAsync(YTDLP, ['--js-runtimes', 'node', ...args], opts)
+  } catch (err) {
+    const detail = String(err.stderr || err.message || '')
+    if (/unrecognized arguments|no such option|js-runtimes|js runtime|javascript runtime/i.test(detail)) {
+      return execFileAsync(YTDLP, args, opts)
+    }
+    throw err
+  }
+}
 
 // ---------- Popup menu ----------
 // Status commands (.statusreact / .statusview) තියෙන්නේ Tool (.dl) එක ඇතුළේ විතරයි
@@ -78,11 +88,9 @@ const menu = {
     ]
   }
 }
-
-// ---------- Downloader (.yt / .fb / .play) ----------
+// ---------- Downloader (.yt / .fb / .play / .ytdl) ----------
 const YT_HOST = /^((www|m|music)\.)?youtube\.com$|^youtu\.be$/
 const FB_HOST = /^((www|m|web)\.)?facebook\.com$|^fb\.watch$/
-
 function isLink(value, host) {
   try {
     const url = new URL(value)
@@ -91,18 +99,15 @@ function isLink(value, host) {
     return false
   }
 }
-
 function cleanName(s) {
   return String(s || 'audio').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 60) || 'audio'
 }
-
 const USAGE = {
   '.yt': '.yt <youtube link>',
   '.ytdl': '.ytdl <youtube link>',
   '.fb': '.fb <facebook video link>',
   '.play': '.play <ගීතයේ නම හෝ youtube link>'
 }
-
 async function downloadCommand(sock, chat, msg, command, query) {
   if (!query) throw new Error('මෙහෙම දාන්න: ' + USAGE[command])
   let target = query
@@ -116,49 +121,69 @@ async function downloadCommand(sock, chat, msg, command, query) {
   let dir
   try {
     dir = await mkdtemp(join(tmpdir(), 'dl-'))
-    const audio = command === '.play'
+    // .play සහ .ytdl audio විතරයි, .yt / .fb video
+    const audio = command === '.play' || command === '.ytdl'
     const format = audio
-      ? ['-f', 'ba/b', '-x', '--audio-format', 'm4a']
-      : ['-f', 'bv*+ba/b', '-S', 'vcodec:h264,res:720,acodec:aac', '--merge-output-format', 'mp4', '--remux-video', 'mp4']
+      ? ['-f', 'ba[ext=m4a]/ba/b', '-x', '--audio-format', 'm4a']
+      : [
+          '-f', 'bv*[ext=mp4][height<=720]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b',
+          '-S', 'vcodec:h264,res:720,acodec:aac',
+          '--merge-output-format', 'mp4',
+          '--remux-video', 'mp4'
+        ]
     let stdout
     try {
-      ;({ stdout } = await execFileAsync(YTDLP, [
-        '--js-runtimes', 'node',
+      ;({ stdout } = await runYtDlp([
         '--no-playlist',
         '--no-warnings',
+        '--no-part',
         '--match-filters', '!is_live & duration<=?' + MAX_SECONDS,
-        '--max-filesize', MAX_MB + 'M',
         ...format,
         '-o', join(dir, 'media.%(ext)s'),
         '--no-simulate',
         '--print', 'after_move:title',
         '--', target
-      ], { timeout: 180000 }))
+      ]))
     } catch (err) {
       console.error('yt-dlp error:', err.stderr || err.message)
       if (err.code === 'ENOENT') throw new Error('Server එකේ yt-dlp install කරලා නෑ')
-      throw new Error('Download කරන්න බැරි වුණා. Video එක public ද කියලා බලන්න.')
+      throw new Error('Download කරන්න බැරි වුණා. Link එක public ද, නැත්නම් yt-dlp update එක බලන්න.')
     }
-    const file = join(dir, audio ? 'media.m4a' : 'media.mp4')
-    const info = await stat(file).catch(() => null)
-    if (!info) throw new Error('Video එක ගන්න බැරි වුණා. දිග/size එක වැඩි වෙන්න පුළුවන් (මිනිත්තු 10, ' + MAX_MB + 'MB)')
+
+    // media.mp4 කියලා hard-code කරන්නේ නෑ: හැදුණු file එකම හොයාගන්නවා
+    const files = (await readdir(dir))
+      .filter(f => /^media\.[^.]+$/.test(f) && !/\.(part|ytdl)$/.test(f))
+      .sort((a, b) => {
+        const score = x => (x.endsWith('.mp4') || x.endsWith('.m4a') ? 0 : 1)
+        return score(a) - score(b)
+      })
+    const picked = files[0]
+    if (!picked) throw new Error('Video එක ගන්න බැරි වුණා. දිග/size එක වැඩි වෙන්න පුළුවන් (මිනිත්තු 10, ' + MAX_MB + 'MB)')
+
+    const file = join(dir, picked)
+    const info = await stat(file)
     if (info.size > MAX_MB * 1024 * 1024) throw new Error('File එක ලොකු වැඩියි (' + MAX_MB + 'MB)')
-    const title = stdout.trim().split('\n').pop() || 'download'
+
+    const title = String(stdout || '').trim().split('\n').pop() || 'download'
+    const ext = picked.split('.').pop().toLowerCase()
+    const mime = audio ? 'audio/mp4' : (ext === 'mkv' || ext === 'webm' ? 'video/' + ext : 'video/mp4')
+    // local path එක { url } විදිහට නෙවෙයි, Buffer එකක් විදිහට යවනවා
+    const buffer = await readFile(file)
     await sock.sendMessage(chat, audio
-      ? { audio: { url: file }, mimetype: 'audio/mp4', fileName: cleanName(title) + '.m4a' }
-      : { video: { url: file }, mimetype: 'video/mp4', caption: title }, { quoted: msg })
+      ? { audio: buffer, mimetype: 'audio/mp4', fileName: cleanName(title) + '.m4a' }
+      : { video: buffer, mimetype: mime, caption: title }, { quoted: msg })
   } finally {
     downloads--
     if (dir) await rm(dir, { recursive: true, force: true })
   }
 }
-
 // ---------- Download Tool ----------
 const downloadHelp = [
   '╭───「 📥 *Tool* 」',
   '│',
   '│ 🎵 *ගීතයක්*',
   '│ .play <ගීතයේ නම>',
+  '│ .ytdl <youtube link> (audio විතරයි)',
   '│',
   '│ ▶️ *YouTube video*',
   '│ .yt <url>',
@@ -181,17 +206,14 @@ const downloadHelp = [
   '│ .privacy',
   '╰──────────────'
 ].join('\n')
-
 const PROMPT = {
   '.play': '🎵 ගීතයේ නම හෝ YouTube link එක එවන්න',
   '.yt': '▶️ YouTube link එක එවන්න',
   '.ytdl': '▶️ YouTube link එක එවන්න',
   '.fb': '📘 Facebook video link එක එවන්න'
 }
-
 const PENDING_MS = 2 * 60 * 1000
 const pending = new Map() // number|chat|sender -> { command, promptId, expires }
-
 // ---------- Settings + Seen + Anti-delete ----------
 const DEFAULT_SETTINGS = {
   seen: true, // chat messages read කරනවා (blue tick)
@@ -213,10 +235,8 @@ const MEDIA = {
   documentMessage: 'document',
   stickerMessage: 'sticker'
 }
-
 const cfg = session => (session.settings ??= { ...DEFAULT_SETTINGS })
 const describe = s => '👁️ Auto seen: ' + onOff(s.seen) + '\n🗑️ Anti-delete: ' + DELETE_LABEL[s.antiDelete]
-
 async function loadSettings(number) {
   try {
     const saved = JSON.parse(await readFile(dirOf(number) + '/settings.json', 'utf8'))
@@ -226,12 +246,10 @@ async function loadSettings(number) {
     return { ...DEFAULT_SETTINGS }
   }
 }
-
 async function saveSettings(number, settings) {
   await mkdir(dirOf(number), { recursive: true })
   await writeFile(dirOf(number) + '/settings.json', JSON.stringify(settings))
 }
-
 async function notifyUser(number, text) {
   const s = sessions.get(number)
   if (!s?.connected) return
@@ -241,7 +259,6 @@ async function notifyUser(number, text) {
     console.error('Notify user error:', err.message)
   }
 }
-
 // Messages memory එකේ save කරනවා (anti-delete එකට)
 function remember(session, msg) {
   const m = msg.message
@@ -250,7 +267,6 @@ function remember(session, msg) {
   session.cache.set(msg.key.remoteJid + '|' + msg.key.id, { msg, at: Date.now() })
   if (session.cache.size > CACHE_LIMIT) session.cache.delete(session.cache.keys().next().value)
 }
-
 async function antiDelete(sock, session, revoke) {
   const mode = cfg(session).antiDelete
   if (mode === 'off') return
@@ -259,7 +275,6 @@ async function antiDelete(sock, session, revoke) {
   const entry = session.cache?.get(cacheKey)
   if (!entry) return
   session.cache.delete(cacheKey)
-
   const original = entry.msg
   const m = normalizeMessageContent(original.message) || {}
   const type = getContentType(m)
@@ -275,7 +290,6 @@ async function antiDelete(sock, session, revoke) {
   const target = mode === 'chat' ? chat : OWNER + '@s.whatsapp.net'
   const text = m.conversation || m.extendedTextMessage?.text
   await sock.sendMessage(target, { text: text ? header + '\n\n' + text : header })
-
   const media = MEDIA[type]
   if (!media) return
   const info = m[type]
@@ -297,24 +311,19 @@ async function antiDelete(sock, session, revoke) {
     await sock.sendMessage(target, { text: '⚠️ Media එක ගන්න බැරි වුණා (' + media + ')' })
   }
 }
-
 // ---------- Auto status react ----------
 // Contacts ගේ හැම status එකකටම react කරනවා. Emoji එක .statusreact <emoji> එකෙන් වෙනස් කරන්න පුළුවන්.
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
-
 function autoReactStatus(sock, msg, session) {
   const s = cfg(session)
   if (!s.statusReact || !msg.key?.participant) return
-
   // එක status එකකට එක පාරයි
   session.reacted ??= new Set()
   if (session.reacted.has(msg.key.id)) return
   session.reacted.add(msg.key.id)
   if (session.reacted.size > 500) session.reacted.delete(session.reacted.values().next().value)
-
   const pool = s.statusEmoji ? s.statusEmoji.split(/\s+/).filter(Boolean) : STATUS_REACT_EMOJIS
   const emoji = pool[Math.floor(Math.random() * pool.length)]
-
   // Statuses ගොඩක් එකපාර ආවොත් එකින් එක යවනවා (තත්පර 1.5ක ඉඩක් එක්ක)
   session.reactQueue = (session.reactQueue || Promise.resolve()).then(async () => {
     try {
@@ -327,7 +336,6 @@ function autoReactStatus(sock, msg, session) {
     await sleep(1500)
   })
 }
-
 // ---------- Sessions ----------
 async function removeSession(number) {
   const session = sessions.get(number)
@@ -341,7 +349,6 @@ async function removeSession(number) {
   }
   await rm(dirOf(number), { recursive: true, force: true })
 }
-
 async function notifyOwner(text) {
   const owner = sessions.get(OWNER)
   if (!owner?.connected) return
@@ -351,7 +358,6 @@ async function notifyOwner(text) {
     console.error('Notify error:', err.message)
   }
 }
-
 async function connect(number, session) {
   const { state, saveCreds } = await useMultiFileAuthState(dirOf(number))
   if (sessions.get(number) !== session) return
@@ -364,7 +370,6 @@ async function connect(number, session) {
   })
   session.sock = sock
   sock.ev.on('creds.update', saveCreds)
-
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     if (sessions.get(number) !== session) return
     if (qr) session.onReady?.()
@@ -398,7 +403,6 @@ async function connect(number, session) {
       setTimeout(() => run(number, session), code === DisconnectReason.restartRequired ? 500 : 5000)
     }
   })
-
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type !== 'notify') return
     for (const msg of messages) {
@@ -428,7 +432,6 @@ async function connect(number, session) {
     }
   })
 }
-
 function run(number, session) {
   if (sessions.get(number) !== session) return
   connect(number, session).catch(err => {
@@ -436,7 +439,6 @@ function run(number, session) {
     setTimeout(() => run(number, session), 10000)
   })
 }
-
 // ---------- Sticker reaction ----------
 // Sticker reaction තියෙන්නේ Baileys 7.4.0 ඉඳන්. පරණ version එකේ නම්
 // .menu message එකට reply එකක් විදිහට sticker එක යවනවා.
@@ -447,7 +449,6 @@ async function stickerReact(sock, chat, msg) {
   }
   return sock.sendMessage(chat, { sticker }, { quoted: msg })
 }
-
 // ---------- Command reactions ----------
 const REACTIONS = {
   '.menu': '📋',
@@ -466,7 +467,6 @@ const REACTIONS = {
   '.stop': '⛔',
   '.users': '👥'
 }
-
 async function react(sock, chat, msg, emoji) {
   try {
     await sock.sendMessage(chat, { react: { text: emoji, key: msg.key } })
@@ -474,7 +474,6 @@ async function react(sock, chat, msg, emoji) {
     console.error('React error:', err.message)
   }
 }
-
 // ---------- Commands ----------
 async function handle(number, sock, msg) {
   if (!msg.message) return
@@ -488,7 +487,6 @@ async function handle(number, sock, msg) {
   const session = sessions.get(number)
   if (session && raw) logMessage(session, own ? 'ඔයාම' : (msg.pushName || 'කවුරුහරි'), raw)
   const reply = t => sock.sendMessage(chat, { text: t }, { quoted: msg })
-
   // Command එකට ගැලපෙන reaction එක (.stop / .users අයිතිකාරයාට විතරයි)
   const word = text.split(/\s+/)[0]
   const allowed = word === '.stop' ? own : word === '.users' ? own && number === OWNER : true
@@ -496,12 +494,10 @@ async function handle(number, sock, msg) {
   if (Object.hasOwn(REACTIONS, word) && allowed && (isDownload || text === word)) {
     await react(sock, chat, msg, REACTIONS[word])
   }
-
   if (text === '.ping') return reply('pong 🏓')
   if (text === '.time') return reply('🕒 ' + new Date().toLocaleString('en-GB', { timeZone: 'Asia/Colombo' }))
   if (text === '.about') return reply('🤖 *MY BOT*\nOwner: +' + OWNER + '\nතත්වය: Online ✅')
   if (text === '.dl') return reply(downloadHelp)
-
   // .privacy — user ට තමන්ගේ settings බලන්න / OFF කරන්න (account එකේ අයිතිකාරයාට විතරයි)
   if (word === '.privacy' && own && session) {
     const [, what, value] = text.split(/\s+/)
@@ -524,7 +520,6 @@ async function handle(number, sock, msg) {
       'Seen / Anti-delete ON කරන්න owner ගෙන් ඉල්ලන්න ඕනේ.'
     ].join('\n'))
   }
-
   // .dp — වෙන කෙනෙකුගේ profile photo එක
   if (word === '.dp') {
     await react(sock, chat, msg, '🖼️')
@@ -549,21 +544,18 @@ async function handle(number, sock, msg) {
     }
     return
   }
-
   const key = [number, chat, own ? 'me' : (msg.key.participant || chat)].join('|')
   let waiting = pending.get(key)
   if (waiting && Date.now() > waiting.expires) {
     pending.delete(key)
     waiting = undefined
   }
-
   // .statusreact — හැම statusesවලටම react. on / off / <emoji> (එකක් හෝ ගොඩක්) / reset
   if (word === '.statusreact' && own && session) {
     const s = cfg(session)
     const spaceIdx = raw.indexOf(' ')
     const arg = spaceIdx === -1 ? '' : raw.slice(spaceIdx + 1).trim()
     const argLower = arg.toLowerCase()
-
     if (argLower === 'on' || argLower === 'off') {
       s.statusReact = argLower === 'on'
       await saveSettings(number, s)
@@ -571,14 +563,12 @@ async function handle(number, sock, msg) {
         ? '✅ Status react දැන් ON. හැම status එකකටම react කරනවා.'
         : '⛔ Status react දැන් OFF.')
     }
-
     if (argLower === 'reset' || argLower === 'random') {
       s.statusEmoji = ''
       s.statusReact = true
       await saveSettings(number, s)
       return reply('🎲 දැන් random emoji වලින් react කරනවා (' + STATUS_REACT_EMOJIS.join(' ') + ').')
     }
-
     if (arg) {
       const emojis = [...new Intl.Segmenter().segment(arg)]
         .map(x => x.segment.trim())
@@ -591,12 +581,10 @@ async function handle(number, sock, msg) {
       return reply('✅ හැම status එකකටම react කරන්නේ ' + s.statusEmoji +
         (emojis.length > 1 ? ' (ඒවා අතරින් random එකක්)' : '') + ' එකෙන්ම (ON).')
     }
-
     const pool = s.statusEmoji || ('random (' + STATUS_REACT_EMOJIS.join(' ') + ')')
     return reply('🎭 *Status React*\nතත්වය: ' + onOff(s.statusReact) + '\nEmoji: ' + pool +
       '\n\n.statusreact on / off\n.statusreact <emoji> (එකක් හෝ ගොඩක්)\n.statusreact reset')
   }
-
   // .statusview — statuses auto view on/off (account එකේ අයිතිකාරයාට විතරයි)
   if (word === '.statusview' && own && session) {
     const arg = text.split(/\s+/)[1]
@@ -610,18 +598,15 @@ async function handle(number, sock, msg) {
     }
     return reply('👁️ *Status View*\nතත්වය: ' + onOff(s.statusSeen) + '\n\n.statusview on / .statusview off')
   }
-
   const download = raw.match(/^(\.(?:yt|ytdl|fb|play))(?:\s+([\s\S]+))?$/i)
   let command = download?.[1].toLowerCase()
   let query = (download?.[2] || '').trim()
-
   // Menu එකෙන් තෝරපු ගමන් link එක ඉල්ලනවා
   if (command && !query) {
     const sent = await reply(PROMPT[command])
     pending.set(key, { command, promptId: sent?.key?.id, expires: Date.now() + PENDING_MS })
     return
   }
-
   // ඉල්ලපු link එක / නම ආවද බලනවා
   if (!command && waiting && raw && msg.key.id !== waiting.promptId && !raw.startsWith('.')) {
     if (waiting.command === '.play' || /^https?:\/\/\S+$/i.test(raw)) {
@@ -629,10 +614,8 @@ async function handle(number, sock, msg) {
       query = raw
     }
   }
-
   // වෙන command එකක් ආවොත් ඉල්ලීම cancel
   if (command || raw.startsWith('.')) pending.delete(key)
-
   if (command) {
     // Link/නම පස්සේ එව්වොත් ඒකටත් react කරනවා
     if (!download) await react(sock, chat, msg, REACTIONS[command])
@@ -646,22 +629,18 @@ async function handle(number, sock, msg) {
     }
     return
   }
-
   if (text === '.pair') return reply('🔗 *BLACKED V7 Pair Site*\n' + PAIR_URL + '\n\nPair කරන්න invite code එකක් ඕනේ. Owner ගෙන් ගන්න.')
-
   // Account එකේ අයිතිකාරයාට විතරයි
   if (text === '.stop' && own) {
     await reply('⛔ Bot එක අයින් කරනවා. ආයුබෝවන්!')
     await removeSession(number)
     return
   }
-
   // Owner ට විතරයි
   if (text === '.users' && own && number === OWNER) {
     const list = [...sessions].map(([n, s]) => (s.connected ? '🟢 +' : '🔴 +') + n)
     return reply('*Users ' + list.length + '*\n' + list.join('\n'))
   }
-
   if (text === '.menu') {
     // .menu message එකට sticker reaction එකක්
     await stickerReact(sock, chat, msg).catch(err => console.error('Sticker error:', err.message))
@@ -688,7 +667,6 @@ async function handle(number, sock, msg) {
     await sock.sendMessage(chat, menu)
   }
 }
-
 // ---------- Start ----------
 async function loadSessions() {
   await mkdir(AUTH_DIR, { recursive: true })
@@ -702,7 +680,6 @@ async function loadSessions() {
   } catch (err) {
     if (err.code !== 'ENOENT') console.error('Migrate error:', err.message)
   }
-
   for (const entry of await readdir(AUTH_DIR, { withFileTypes: true })) {
     if (!entry.isDirectory() || !/^\d+$/.test(entry.name)) continue
     const { state } = await useMultiFileAuthState(dirOf(entry.name))
@@ -715,11 +692,9 @@ async function loadSessions() {
     run(entry.name, session)
   }
 }
-
 // ---------- Web site ----------
 const hash = s => createHash('sha256').update(String(s)).digest()
 const same = (a, b) => timingSafeEqual(hash(a), hash(b))
-
 function guard(secret) {
   let fails = 0
   let lockedUntil = 0
@@ -736,15 +711,12 @@ function guard(secret) {
     return false
   }
 }
-
 const inviteOk = guard(INVITE_CODE)
 const adminOk = guard(ADMIN_PASSWORD)
-
 function json(res, code, data) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
   res.end(JSON.stringify(data))
 }
-
 async function pair(form, res) {
   if (!inviteOk(form.get('invite') || '')) return json(res, 401, { error: 'Invite code එක වැරදියි (නැත්නම් මිනිත්තු 15කින් ආයෙ try කරන්න)' })
   if (form.get('consent') !== 'yes') return json(res, 400, { error: 'කලින් එකඟ වෙන්න ඕනේ' })
@@ -752,7 +724,6 @@ async function pair(form, res) {
   if (!/^[1-9]\d{8,14}$/.test(number)) return json(res, 400, { error: 'Number එක හරියට දාන්න' })
   if (sessions.has(number)) return json(res, 409, { error: 'මේ number එක දැනටමත් pair වෙලා, නැත්නම් pair වෙමින් තියෙනවා' })
   if (number !== OWNER && sessions.size >= MAX_USERS) return json(res, 409, { error: 'Users limit එක පිරිලා' })
-
   const session = { isNew: true, ticket: randomUUID(), settings: { ...DEFAULT_SETTINGS } }
   sessions.set(number, session)
   const ready = new Promise((resolve, reject) => {
@@ -773,13 +744,10 @@ async function pair(form, res) {
     json(res, 500, { error: 'Code එක ගන්න බැරි වුණා. ආයෙ try කරන්න.' })
   }
 }
-
 async function admin(form, res) {
   if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password එක වැරදියි' })
-
   const remove = form.get('remove')
   if (remove && sessions.has(remove)) await removeSession(remove)
-
   // Settings update (seen / antiDelete) — වෙනස් වුණොත් user ට WhatsApp එකෙන් දැනුම් දෙනවා
   const set = form.get('set')
   if (set && sessions.has(set)) {
@@ -797,14 +765,12 @@ async function admin(form, res) {
     }
     return json(res, 200, { ok: true })
   }
-
   const view = form.get('view')
   if (view) {
     const session = sessions.get(view)
     if (!session) return json(res, 404, { error: 'Number එක හොයාගන්න බැහැ' })
     return json(res, 200, { number: view, log: session.log || [] })
   }
-
   json(res, 200, {
     max: MAX_USERS,
     users: [...sessions].map(([number, s]) => ({
@@ -816,15 +782,12 @@ async function admin(form, res) {
     }))
   })
 }
-
 const pages = {
   '/': readFileSync(new URL('./index.html', import.meta.url), 'utf8').replaceAll('{{CONTACT}}', CONTACT),
   '/admin': readFileSync(new URL('./admin.html', import.meta.url))
 }
-
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost')
-
   if (req.method === 'POST' && (url.pathname === '/pair' || url.pathname === '/admin')) {
     let body = ''
     req.on('data', chunk => {
@@ -840,13 +803,11 @@ http.createServer((req, res) => {
     })
     return
   }
-
   if (url.pathname === '/status') {
     const ticket = url.searchParams.get('ticket')
     const mine = [...sessions.values()].find(s => ticket && s.ticket === ticket)
     return json(res, 200, { connected: !!mine?.connected })
   }
-
   // Admin page එකට password එක නැතුව යන්න බැහැ
   if (url.pathname === '/admin') {
     const [type, value = ''] = (req.headers.authorization || '').split(' ')
@@ -856,10 +817,8 @@ http.createServer((req, res) => {
       return res.end('Password ඕනේ')
     }
   }
-
   const page = pages[url.pathname]
   res.writeHead(page ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' })
   res.end(page || 'Not found')
 }).listen(PORT, () => console.log(`Web site: http://localhost:${PORT}`))
-
 await loadSessions()
