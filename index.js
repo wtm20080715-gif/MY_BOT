@@ -61,9 +61,7 @@ const menu = {
           { id: '.ping', title: '🏓 Ping', description: 'Bot wada da balanna' },
           { id: '.time', title: '🕒 Time', description: 'Lankawe welawa' },
           { id: '.pair', title: '🔗 Pair', description: 'Pair site link eka' },
-          { id: '.dl', title: '📥 Tool', description: 'Play, YouTube, Facebook downloads' },
-          { id: '.statusreact', title: '🎭 Status React', description: 'on/off karanna, emoji eka dapan ganna, tattuwa balanna' },
-          { id: '.dp', title: '🖼️ Dp', description: 'Venath kenekuge profile photo eka (number danna ho reply karanna)' },
+          { id: '.dl', title: '📥 Tool', description: 'Play, YouTube, Facebook, Dp, Status react' },
           { id: '.about', title: 'ℹ️ About', description: 'Bot gana' },
           { id: '.stop', title: '⛔ Stop', description: 'Mage number eken bot eka ain karanna' }
         ]
@@ -154,7 +152,7 @@ async function downloadCommand(sock, chat, msg, command, query) {
 
 // ---------- Download Tool ----------
 const downloadHelp = [
-  '╭───「 📥 *Download Tool* 」',
+  '╭───「 📥 *Tool* 」',
   '│',
   '│ 🎵 *Gee ekak*',
   '│ .play <gee nama>',
@@ -164,6 +162,12 @@ const downloadHelp = [
   '│',
   '│ 📘 *Facebook video*',
   '│ .fb <url>',
+  '│',
+  '│ 🖼️ *Venath kenekuge dp eka*',
+  '│ .dp <number> (nathnam message ekakata reply karala .dp)',
+  '│',
+  '│ 🎭 *Status react*',
+  '│ .statusreact on / off / <emoji>',
   '╰──────────────'
 ].join('\n')
 
