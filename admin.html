@@ -12,196 +12,259 @@
   :root[data-theme=ocean] { --accent:#0277b5; --dark:#062a44; --wash:#eaf6fd; --soft:#dbeefa; --line:#c3e0f2; --field:#f4fafe; --text:#0c2435; --muted:#476479; --leaf:#1a9bd7; }
   :root[data-theme=indigo] { --accent:#4650c8; --dark:#141743; --wash:#eef0fc; --soft:#e2e5fa; --line:#cdd2f3; --field:#f7f8fe; --text:#181b3d; --muted:#545a85; --leaf:#6470e0; }
   :root[data-theme=violet] { --accent:#7a3fc4; --dark:#240d42; --wash:#f4eefc; --soft:#ebdffa; --line:#dccaf2; --field:#faf7fe; --text:#261540; --muted:#665382; --leaf:#9a5ee0; }
-
+  :root { --leaf-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2318a558' d='M50 70 L47.5 69.4 L46.7 70.0 L45.1 69.1 L44.5 70.2 L42.8 69.2 L42.3 70.5 L40.6 69.5 L40.2 71.1 L38.4 70.0 L38.1 71.7 L36.4 70.8 L36.0 72.5 L34.4 71.9 L34.0 73.5 L32.5 73.2 L32.1 74.6 L30.7 74.8 L30.2 75.9 L29.1 76.8 L31.6 77.4 L30.5 76.9 L34.0 77.7 L32.8 76.8 L36.3 77.6 L35.0 76.6 L38.5 77.3 L37.2 76.2 L40.6 76.8 L39.3 75.6 L42.7 76.0 L41.4 74.9 L44.7 74.9 L43.5 74.1 L46.5 73.6 L45.4 73.1 L48.3 72.0 L47.4 71.9ZM50 70 L47.3 66.7 L45.7 66.8 L44.3 64.1 L42.6 65.0 L41.3 62.0 L39.3 63.3 L38.0 60.2 L36.0 61.9 L34.7 58.9 L32.5 60.8 L31.2 58.0 L29.1 59.9 L27.6 57.5 L25.5 59.3 L23.8 57.5 L21.8 58.9 L19.9 57.8 L18.1 58.7 L15.8 58.9 L18.5 62.2 L17.5 60.4 L21.4 64.7 L20.7 62.4 L24.5 66.9 L23.9 64.3 L27.7 68.7 L27.1 65.8 L31.1 70.0 L30.5 67.2 L34.6 70.9 L33.9 68.3 L38.2 71.4 L37.4 69.1 L42.0 71.4 L41.0 69.7 L45.9 71.1 L44.7 70.1ZM50 70 L49.6 64.3 L47.9 63.2 L48.5 59.2 L45.9 58.7 L46.9 54.5 L43.7 54.4 L44.8 50.1 L41.2 50.3 L42.2 46.0 L38.4 46.4 L39.1 42.3 L35.3 42.7 L35.6 38.9 L31.9 39.2 L31.6 35.9 L28.3 35.9 L27.1 33.3 L24.4 32.8 L21.8 31.2 L22.1 36.8 L22.5 34.2 L23.3 41.9 L24.3 38.9 L24.9 46.7 L26.3 43.3 L27.0 51.1 L28.6 47.6 L29.6 55.2 L31.1 51.7 L32.7 58.9 L34.0 55.5 L36.2 62.2 L37.1 59.2 L40.2 65.2 L40.5 62.6 L44.7 67.9 L44.2 65.9ZM50 70 L53.9 63.8 L52.9 61.3 L56.6 57.6 L54.3 55.1 L58.5 51.4 L55.2 48.9 L59.7 45.2 L55.7 42.7 L60.1 39.0 L55.8 36.5 L59.7 32.8 L55.4 30.3 L58.5 26.6 L54.5 24.1 L56.6 20.4 L53.2 17.9 L53.9 14.2 L51.5 11.7 L50.0 8.0 L46.1 14.2 L48.5 11.7 L43.4 20.4 L46.8 17.9 L41.5 26.6 L45.5 24.1 L40.3 32.8 L44.6 30.3 L39.9 39.0 L44.2 36.5 L40.3 45.2 L44.3 42.7 L41.5 51.4 L44.8 48.9 L43.4 57.6 L45.7 55.1 L46.1 63.8 L47.1 61.3ZM50 70 L55.3 67.9 L55.8 65.9 L59.8 65.2 L59.5 62.6 L63.8 62.2 L62.9 59.2 L67.3 58.9 L66.0 55.5 L70.4 55.2 L68.9 51.7 L73.0 51.1 L71.4 47.6 L75.1 46.7 L73.7 43.3 L76.7 41.9 L75.7 38.9 L77.9 36.8 L77.5 34.2 L78.2 31.2 L72.9 33.3 L75.6 32.8 L68.4 35.9 L71.7 35.9 L64.4 38.9 L68.1 39.2 L60.9 42.3 L64.7 42.7 L57.8 46.0 L61.6 46.4 L55.2 50.1 L58.8 50.3 L53.1 54.5 L56.3 54.4 L51.5 59.2 L54.1 58.7 L50.4 64.3 L52.1 63.2ZM50 70 L54.1 71.1 L55.3 70.1 L58.0 71.4 L59.0 69.7 L61.8 71.4 L62.6 69.1 L65.4 70.9 L66.1 68.3 L68.9 70.0 L69.5 67.2 L72.3 68.7 L72.9 65.8 L75.5 66.9 L76.1 64.3 L78.6 64.7 L79.3 62.4 L81.5 62.2 L82.5 60.4 L84.2 58.9 L80.1 57.8 L81.9 58.7 L76.2 57.5 L78.2 58.9 L72.4 57.5 L74.5 59.3 L68.8 58.0 L70.9 59.9 L65.3 58.9 L67.5 60.8 L62.0 60.2 L64.0 61.9 L58.7 62.0 L60.7 63.3 L55.7 64.1 L57.4 65.0 L52.7 66.7 L54.3 66.8ZM50 70 L51.7 72.0 L52.6 71.9 L53.5 73.6 L54.6 73.1 L55.3 74.9 L56.5 74.1 L57.3 76.0 L58.6 74.9 L59.4 76.8 L60.7 75.6 L61.5 77.3 L62.8 76.2 L63.7 77.6 L65.0 76.6 L66.0 77.7 L67.2 76.8 L68.4 77.4 L69.5 76.9 L70.9 76.8 L69.3 74.8 L69.8 75.9 L67.5 73.2 L67.9 74.6 L65.6 71.9 L66.0 73.5 L63.6 70.8 L64.0 72.5 L61.6 70.0 L61.9 71.7 L59.4 69.5 L59.8 71.1 L57.2 69.2 L57.7 70.5 L54.9 69.1 L55.5 70.2 L52.5 69.4 L53.3 70.0Z'/%3E%3Cpath stroke='%2318a558' stroke-width='3' d='M50 68V96'/%3E%3C/svg%3E") }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { font-family: system-ui, sans-serif; background: var(--wash); color: var(--text); padding-bottom: 100px; }
+  body { font-family: system-ui, sans-serif; background: var(--wash); color: var(--text); padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
   .wrap { max-width: 460px; margin: 0 auto; }
-  .top { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 14px 18px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; padding: 14px 20px; }
   .brand { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 19px; }
   .brand i { font-style: normal; width: 44px; height: 44px; border-radius: 14px; background: var(--dark); display: grid; place-items: center; }
   .brand small { display: block; font-size: 11px; letter-spacing: 3px; color: var(--muted); }
-  .owner { background: var(--accent); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; }
-  .hero { background: linear-gradient(150deg, var(--accent), var(--dark)); color: #fff; padding: 24px 20px 64px; }
+  .owner { flex: none; background: var(--accent); color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+  .hero { background: linear-gradient(150deg, var(--accent), var(--dark)); color: #fff; padding: 28px 24px 66px; }
   h1 { font-size: 27px; margin-bottom: 8px; }
   .pill { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: .9; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: #f5b942; }
-  .dot.on { background: #2ee891; box-shadow: 0 0 10px #2ee891; }
   main { margin-top: -38px; padding: 0 16px; }
-  .card { background: #fff; border-radius: 22px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 28px #0b3f2a18; }
-  .tab { background: var(--accent); color: #fff; text-align: center; padding: 12px; border-radius: 14px; font-weight: 700; margin-bottom: 18px; }
+  .card { background: #fff; border-radius: 22px; padding: 22px; margin-bottom: 18px; box-shadow: 0 8px 28px #0b3f2a18; }
+  .card > :last-child { margin-bottom: 0; }
   .field { display: block; font-size: 14px; font-weight: 600; margin-bottom: 7px; }
   input { width: 100%; padding: 16px; margin-bottom: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--field); font-size: 17px; outline: none; color: inherit; }
   input:focus { border-color: var(--accent); }
-  .consent { display: flex; gap: 10px; font-size: 13px; line-height: 1.6; color: var(--muted); margin-bottom: 16px; }
-  .consent input { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+  .pw { position: relative; margin-bottom: 14px; }
+  .pw input { margin: 0; padding-right: 60px; }
+  .pw .eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; background: transparent; font-size: 20px; }
   button { width: 100%; padding: 16px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
   button:disabled { opacity: .5; }
-  #error { color: #c62f2f; text-align: center; margin-top: 12px; font-size: 14px; }
-  #result { display: none; text-align: center; margin-top: 18px; }
-  #code { font: 700 32px ui-monospace, monospace; letter-spacing: 4px; margin: 8px 0 12px; }
   .ghost { background: var(--soft); color: var(--text); }
-  .list { padding: 4px 20px; }
-  .row { display: flex; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--soft); }
-  .row:last-child { border: 0; }
-  .row i { font-style: normal; flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--soft); display: grid; place-items: center; font-size: 22px; }
-  .row p { font-size: 14px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
-  h2 { font-size: 17px; margin-bottom: 10px; }
-  ol { padding-left: 20px; line-height: 2; font-size: 14px; color: var(--muted); }
-  section { scroll-margin-top: 16px; }
-  nav { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 436px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-radius: 30px; padding: 8px; box-shadow: 0 6px 30px #0b3f2a33; }
+  .small-btn { width: auto; padding: 8px 14px; }
+  #error { color: #c62f2f; text-align: center; margin-top: 12px; font-size: 14px; }
+  #error:empty { display: none; }
+  #notice { color: var(--accent); text-align: center; margin-top: 12px; font-size: 14px; font-weight: 600; }
+  #notice:empty { display: none; }
+  h2 { font-size: 17px; margin-bottom: 12px; }
+  .user { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--soft); }
+  .user:last-child { margin-bottom: 0; padding-bottom: 0; border: 0; }
+  .user-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .user-name { display: flex; align-items: center; gap: 8px; min-width: 0; word-break: break-all; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--soft); flex: none; overflow: hidden; display: grid; place-items: center; font-size: 13px; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-actions { display: flex; gap: 8px; flex: none; }
+  .settings { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; margin-top: 10px; padding-left: 36px; }
+  .check { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .check input { width: auto; margin: 0; padding: 0; accent-color: var(--accent); }
+  .settings select { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--field); color: inherit; font-size: 13px; }
+  .msg { padding: 10px 0; border-bottom: 1px solid var(--soft); }
+  .msg:last-child { border-bottom: 0; }
+  .msg-meta { font-size: 12px; color: var(--muted); }
+  .msg-text { margin-top: 4px; font-size: 14px; word-break: break-word; white-space: pre-wrap; }
+  .empty { color: var(--muted); font-size: 14px; }
+  nav { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 436px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #fff; border-radius: 30px; padding: 8px; box-shadow: 0 6px 30px #0b3f2a33; }
   nav a { text-align: center; text-decoration: none; color: var(--muted); font-size: 12px; padding: 8px 0; border-radius: 20px; }
   nav a span { display: block; font-size: 20px; }
   nav a.active { background: var(--accent); color: #fff; }
+  .palette { width: 44px; height: 44px; flex: none; padding: 0; background: var(--soft); font-size: 20px; }
+  .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #fff; padding: 4px 16px 14px; }
+  .themes[hidden] { display: none; }
+  .themes button { padding: 10px 2px; border-radius: 16px; background: var(--field); color: var(--text); border: 2px solid transparent; font-size: 11px; line-height: 1.3; }
+  .themes button[aria-pressed=true] { border-color: var(--accent); }
+  .themes b { display: block; width: 30px; height: 30px; border-radius: 50%; margin: 0 auto 6px; }
   .leaves { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
-  .leaves i { position: absolute; top: -50px; background: var(--leaf); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2318a558' d='M50 70 L47.5 69.4 L46.7 70.0 L45.1 69.1 L44.5 70.2 L42.8 69.2 L42.3 70.5 L40.6 69.5 L40.2 71.1 L38.4 70.0 L38.1 71.7 L36.4 70.8 L36.0 72.5 L34.4 71.9 L34.0 73.5 L32.5 73.2 L32.1 74.6 L30.7 74.8 L30.2 75.9 L29.1 76.8 L31.6 77.4 L30.5 76.9 L34.0 77.7 L32.8 76.8 L36.3 77.6 L35.0 76.6 L38.5 77.3 L37.2 76.2 L40.6 76.8 L39.3 75.6 L42.7 76.0 L41.4 74.9 L44.7 74.9 L43.5 74.1 L46.5 73.6 L45.4 73.1 L48.3 72.0 L47.4 71.9ZM50 70 L47.3 66.7 L45.7 66.8 L44.3 64.1 L42.6 65.0 L41.3 62.0 L39.3 63.3 L38.0 60.2 L36.0 61.9 L34.7 58.9 L32.5 60.8 L31.2 58.0 L29.1 59.9 L27.6 57.5 L25.5 59.3 L23.8 57.5 L21.8 58.9 L19.9 57.8 L18.1 58.7 L15.8 58.9 L18.5 62.2 L17.5 60.4 L21.4 64.7 L20.7 62.4 L24.5 66.9 L23.9 64.3 L27.7 68.7 L27.1 65.8 L31.1 70.0 L30.5 67.2 L34.6 70.9 L33.9 68.3 L38.2 71.4 L37.4 69.1 L42.0 71.4 L41.0 69.7 L45.9 71.1 L44.7 70.1ZM50 70 L49.6 64.3 L47.9 63.2 L48.5 59.2 L45.9 58.7 L46.9 54.5 L43.7 54.4 L44.8 50.1 L41.2 50.3 L42.2 46.0 L38.4 46.4 L39.1 42.3 L35.3 42.7 L35.6 38.9 L31.9 39.2 L31.6 35.9 L28.3 35.9 L27.1 33.3 L24.4 32.8 L21.8 31.2 L22.1 36.8 L22.5 34.2 L23.3 41.9 L24.3 38.9 L24.9 46.7 L26.3 43.3 L27.0 51.1 L28.6 47.6 L29.6 55.2 L31.1 51.7 L32.7 58.9 L34.0 55.5 L36.2 62.2 L37.1 59.2 L40.2 65.2 L40.5 62.6 L44.7 67.9 L44.2 65.9ZM50 70 L53.9 63.8 L52.9 61.3 L56.6 57.6 L54.3 55.1 L58.5 51.4 L55.2 48.9 L59.7 45.2 L55.7 42.7 L60.1 39.0 L55.8 36.5 L59.7 32.8 L55.4 30.3 L58.5 26.6 L54.5 24.1 L56.6 20.4 L53.2 17.9 L53.9 14.2 L51.5 11.7 L50.0 8.0 L46.1 14.2 L48.5 11.7 L43.4 20.4 L46.8 17.9 L41.5 26.6 L45.5 24.1 L40.3 32.8 L44.6 30.3 L39.9 39.0 L44.2 36.5 L40.3 45.2 L44.3 42.7 L41.5 51.4 L44.8 48.9 L43.4 57.6 L45.7 55.1 L46.1 63.8 L47.1 61.3ZM50 70 L55.3 67.9 L55.8 65.9 L59.8 65.2 L59.5 62.6 L63.8 62.2 L62.9 59.2 L67.3 58.9 L66.0 55.5 L70.4 55.2 L68.9 51.7 L73.0 51.1 L71.4 47.6 L75.1 46.7 L73.7 43.3 L76.7 41.9 L75.7 38.9 L77.9 36.8 L77.5 34.2 L78.2 31.2 L72.9 33.3 L75.6 32.8 L68.4 35.9 L71.7 35.9 L64.4 38.9 L68.1 39.2 L60.9 42.3 L64.7 42.7 L57.8 46.0 L61.6 46.4 L55.2 50.1 L58.8 50.3 L53.1 54.5 L56.3 54.4 L51.5 59.2 L54.1 58.7 L50.4 64.3 L52.1 63.2ZM50 70 L54.1 71.1 L55.3 70.1 L58.0 71.4 L59.0 69.7 L61.8 71.4 L62.6 69.1 L65.4 70.9 L66.1 68.3 L68.9 70.0 L69.5 67.2 L72.3 68.7 L72.9 65.8 L75.5 66.9 L76.1 64.3 L78.6 64.7 L79.3 62.4 L81.5 62.2 L82.5 60.4 L84.2 58.9 L80.1 57.8 L81.9 58.7 L76.2 57.5 L78.2 58.9 L72.4 57.5 L74.5 59.3 L68.8 58.0 L70.9 59.9 L65.3 58.9 L67.5 60.8 L62.0 60.2 L64.0 61.9 L58.7 62.0 L60.7 63.3 L55.7 64.1 L57.4 65.0 L52.7 66.7 L54.3 66.8ZM50 70 L51.7 72.0 L52.6 71.9 L53.5 73.6 L54.6 73.1 L55.3 74.9 L56.5 74.1 L57.3 76.0 L58.6 74.9 L59.4 76.8 L60.7 75.6 L61.5 77.3 L62.8 76.2 L63.7 77.6 L65.0 76.6 L66.0 77.7 L67.2 76.8 L68.4 77.4 L69.5 76.9 L70.9 76.8 L69.3 74.8 L69.8 75.9 L67.5 73.2 L67.9 74.6 L65.6 71.9 L66.0 73.5 L63.6 70.8 L64.0 72.5 L61.6 70.0 L61.9 71.7 L59.4 69.5 L59.8 71.1 L57.2 69.2 L57.7 70.5 L54.9 69.1 L55.5 70.2 L52.5 69.4 L53.3 70.0Z'/%3E%3Cpath stroke='%2318a558' stroke-width='3' d='M50 68V96'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2318a558' d='M50 70 L47.5 69.4 L46.7 70.0 L45.1 69.1 L44.5 70.2 L42.8 69.2 L42.3 70.5 L40.6 69.5 L40.2 71.1 L38.4 70.0 L38.1 71.7 L36.4 70.8 L36.0 72.5 L34.4 71.9 L34.0 73.5 L32.5 73.2 L32.1 74.6 L30.7 74.8 L30.2 75.9 L29.1 76.8 L31.6 77.4 L30.5 76.9 L34.0 77.7 L32.8 76.8 L36.3 77.6 L35.0 76.6 L38.5 77.3 L37.2 76.2 L40.6 76.8 L39.3 75.6 L42.7 76.0 L41.4 74.9 L44.7 74.9 L43.5 74.1 L46.5 73.6 L45.4 73.1 L48.3 72.0 L47.4 71.9ZM50 70 L47.3 66.7 L45.7 66.8 L44.3 64.1 L42.6 65.0 L41.3 62.0 L39.3 63.3 L38.0 60.2 L36.0 61.9 L34.7 58.9 L32.5 60.8 L31.2 58.0 L29.1 59.9 L27.6 57.5 L25.5 59.3 L23.8 57.5 L21.8 58.9 L19.9 57.8 L18.1 58.7 L15.8 58.9 L18.5 62.2 L17.5 60.4 L21.4 64.7 L20.7 62.4 L24.5 66.9 L23.9 64.3 L27.7 68.7 L27.1 65.8 L31.1 70.0 L30.5 67.2 L34.6 70.9 L33.9 68.3 L38.2 71.4 L37.4 69.1 L42.0 71.4 L41.0 69.7 L45.9 71.1 L44.7 70.1ZM50 70 L49.6 64.3 L47.9 63.2 L48.5 59.2 L45.9 58.7 L46.9 54.5 L43.7 54.4 L44.8 50.1 L41.2 50.3 L42.2 46.0 L38.4 46.4 L39.1 42.3 L35.3 42.7 L35.6 38.9 L31.9 39.2 L31.6 35.9 L28.3 35.9 L27.1 33.3 L24.4 32.8 L21.8 31.2 L22.1 36.8 L22.5 34.2 L23.3 41.9 L24.3 38.9 L24.9 46.7 L26.3 43.3 L27.0 51.1 L28.6 47.6 L29.6 55.2 L31.1 51.7 L32.7 58.9 L34.0 55.5 L36.2 62.2 L37.1 59.2 L40.2 65.2 L40.5 62.6 L44.7 67.9 L44.2 65.9ZM50 70 L53.9 63.8 L52.9 61.3 L56.6 57.6 L54.3 55.1 L58.5 51.4 L55.2 48.9 L59.7 45.2 L55.7 42.7 L60.1 39.0 L55.8 36.5 L59.7 32.8 L55.4 30.3 L58.5 26.6 L54.5 24.1 L56.6 20.4 L53.2 17.9 L53.9 14.2 L51.5 11.7 L50.0 8.0 L46.1 14.2 L48.5 11.7 L43.4 20.4 L46.8 17.9 L41.5 26.6 L45.5 24.1 L40.3 32.8 L44.6 30.3 L39.9 39.0 L44.2 36.5 L40.3 45.2 L44.3 42.7 L41.5 51.4 L44.8 48.9 L43.4 57.6 L45.7 55.1 L46.1 63.8 L47.1 61.3ZM50 70 L55.3 67.9 L55.8 65.9 L59.8 65.2 L59.5 62.6 L63.8 62.2 L62.9 59.2 L67.3 58.9 L66.0 55.5 L70.4 55.2 L68.9 51.7 L73.0 51.1 L71.4 47.6 L75.1 46.7 L73.7 43.3 L76.7 41.9 L75.7 38.9 L77.9 36.8 L77.5 34.2 L78.2 31.2 L72.9 33.3 L75.6 32.8 L68.4 35.9 L71.7 35.9 L64.4 38.9 L68.1 39.2 L60.9 42.3 L64.7 42.7 L57.8 46.0 L61.6 46.4 L55.2 50.1 L58.8 50.3 L53.1 54.5 L56.3 54.4 L51.5 59.2 L54.1 58.7 L50.4 64.3 L52.1 63.2ZM50 70 L54.1 71.1 L55.3 70.1 L58.0 71.4 L59.0 69.7 L61.8 71.4 L62.6 69.1 L65.4 70.9 L66.1 68.3 L68.9 70.0 L69.5 67.2 L72.3 68.7 L72.9 65.8 L75.5 66.9 L76.1 64.3 L78.6 64.7 L79.3 62.4 L81.5 62.2 L82.5 60.4 L84.2 58.9 L80.1 57.8 L81.9 58.7 L76.2 57.5 L78.2 58.9 L72.4 57.5 L74.5 59.3 L68.8 58.0 L70.9 59.9 L65.3 58.9 L67.5 60.8 L62.0 60.2 L64.0 61.9 L58.7 62.0 L60.7 63.3 L55.7 64.1 L57.4 65.0 L52.7 66.7 L54.3 66.8ZM50 70 L51.7 72.0 L52.6 71.9 L53.5 73.6 L54.6 73.1 L55.3 74.9 L56.5 74.1 L57.3 76.0 L58.6 74.9 L59.4 76.8 L60.7 75.6 L61.5 77.3 L62.8 76.2 L63.7 77.6 L65.0 76.6 L66.0 77.7 L67.2 76.8 L68.4 77.4 L69.5 76.9 L70.9 76.8 L69.3 74.8 L69.8 75.9 L67.5 73.2 L67.9 74.6 L65.6 71.9 L66.0 73.5 L63.6 70.8 L64.0 72.5 L61.6 70.0 L61.9 71.7 L59.4 69.5 L59.8 71.1 L57.2 69.2 L57.7 70.5 L54.9 69.1 L55.5 70.2 L52.5 69.4 L53.3 70.0Z'/%3E%3Cpath stroke='%2318a558' stroke-width='3' d='M50 68V96'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .6; animation: fall linear infinite; }
+  .leaves i { position: absolute; top: -50px; background: var(--leaf); -webkit-mask: var(--leaf-mask) center / contain no-repeat; mask: var(--leaf-mask) center / contain no-repeat; opacity: .6; animation: fall linear infinite; }
   @keyframes fall {
     0% { transform: translate(0, 0) rotate(0); }
     50% { transform: translate(40px, 55vh) rotate(180deg); }
     100% { transform: translate(-25px, 115vh) rotate(360deg); }
   }
   @media (prefers-reduced-motion: reduce) { .leaves { display: none; } }
-
-  /* smooth spacing + theme */
-  nav { grid-template-columns: 1fr 1fr; gap: 8px; bottom: calc(12px + env(safe-area-inset-bottom)); }
-  body { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
-  .top { padding: 14px 20px; gap: 12px; }
-  .hero { padding: 28px 24px 66px; }
-  main { padding: 0 16px; }
-  .card { padding: 22px; margin-bottom: 18px; }
-  .card > :last-child, #error:empty { margin-bottom: 0; }
-  #error:empty { display: none; }
   body, .top, .hero, .card, input, button, nav, nav a, .tab { transition: background-color .35s, color .35s, border-color .35s; }
-  .pw { position: relative; margin-bottom: 14px; }
-  .pw input { margin: 0; padding-right: 60px; }
-  .pw .eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; background: transparent; font-size: 20px; }
-  .palette { width: 44px; height: 44px; flex: none; padding: 0; margin-left: auto; background: var(--soft); font-size: 20px; }
-  .palette + .owner { flex: none; }
-  .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #fff; padding: 4px 16px 14px; }
-  .themes[hidden] { display: none; }
-  .themes button { padding: 10px 2px; border-radius: 16px; background: var(--field); color: var(--text); border: 2px solid transparent; font-size: 11px; line-height: 1.3; }
-  .themes button[aria-pressed=true] { border-color: var(--accent); }
-  .themes b { display: block; width: 30px; height: 30px; border-radius: 50%; margin: 0 auto 6px; }
 </style>
 </head>
 <body>
 <div class="leaves" aria-hidden="true"><i style="left:0%;width:39px;height:39px;animation-duration:12.7s;animation-delay:-2.1s"></i><i style="left:5%;width:47px;height:47px;animation-duration:13.0s;animation-delay:-1.0s"></i><i style="left:11%;width:32px;height:32px;animation-duration:15.3s;animation-delay:-7.5s"></i><i style="left:16%;width:49px;height:49px;animation-duration:9.9s;animation-delay:-15.9s"></i><i style="left:21%;width:47px;height:47px;animation-duration:12.3s;animation-delay:-8.8s"></i><i style="left:26%;width:44px;height:44px;animation-duration:13.1s;animation-delay:-2.4s"></i><i style="left:32%;width:36px;height:36px;animation-duration:14.9s;animation-delay:-8.4s"></i><i style="left:37%;width:32px;height:32px;animation-duration:13.4s;animation-delay:-1.0s"></i><i style="left:42%;width:50px;height:50px;animation-duration:8.3s;animation-delay:-12.5s"></i><i style="left:48%;width:40px;height:40px;animation-duration:11.8s;animation-delay:-11.5s"></i><i style="left:53%;width:44px;height:44px;animation-duration:13.7s;animation-delay:-14.7s"></i><i style="left:58%;width:44px;height:44px;animation-duration:13.8s;animation-delay:-9.2s"></i><i style="left:64%;width:36px;height:36px;animation-duration:15.0s;animation-delay:-1.6s"></i><i style="left:69%;width:36px;height:36px;animation-duration:12.0s;animation-delay:-4.1s"></i><i style="left:74%;width:45px;height:45px;animation-duration:14.2s;animation-delay:-13.7s"></i><i style="left:80%;width:45px;height:45px;animation-duration:12.1s;animation-delay:-6.2s"></i><i style="left:85%;width:43px;height:43px;animation-duration:12.3s;animation-delay:-6.5s"></i><i style="left:90%;width:39px;height:39px;animation-duration:15.2s;animation-delay:-10.9s"></i></div>
+
 <div class="wrap">
   <header class="top">
     <div class="brand"><i>🤖</i><div>BLACKED V7<small>WHATSAPP BOT</small></div></div>
     <button type="button" class="palette" id="palette" aria-label="Change colour">🎨</button>
     <a class="owner" href="/">Pair</a>
   </header>
+
   <div class="themes" id="themes" hidden>
     <button type="button" data-set="green"><b style="background:linear-gradient(135deg,var(--accent),var(--dark))"></b>Green</button>
     <button type="button" data-set="ocean"><b style="background:linear-gradient(135deg,#1a9bd7,#062a44)"></b>Ocean Sky</button>
     <button type="button" data-set="indigo"><b style="background:linear-gradient(135deg,#6470e0,#141743)"></b>Indigo Mist</button>
     <button type="button" data-set="violet"><b style="background:linear-gradient(135deg,#9a5ee0,#240d42)"></b>Royal Violet</button>
   </div>
+
   <div class="hero">
     <h1>👑 Owner Panel</h1>
     <div class="pill">OWNER = THRAUSHA MALSHAN</div>
   </div>
+
   <main>
     <form class="card" id="form">
       <label class="field" for="password">Admin password</label>
-      <div class="pw"><input id="password" type="password" required><button type="button" class="eye" aria-label="Show password">👁️</button></div>
+      <div class="pw">
+        <input id="password" type="password" required>
+        <button type="button" class="eye" aria-label="Show password">👁️</button>
+      </div>
       <button>Users balanna</button>
       <p id="error"></p>
+      <p id="notice"></p>
     </form>
+
     <section class="card">
       <h2 id="count">Users</h2>
       <div id="list"></div>
     </section>
+
     <section class="card" id="log" style="display:none">
       <h2 id="logTitle">Messages</h2>
       <div id="logList"></div>
     </section>
   </main>
 </div>
-<nav style="grid-template-columns: 1fr 1fr">
+
+<nav>
   <a href="/"><span>🏠</span>Home</a>
   <a class="active" href="/admin"><span>👑</span>Owner</a>
 </nav>
+
 <script>
   const $ = id => document.getElementById(id)
-  let pw = ''
+
+  function setError(text) {
+    $('notice').textContent = ''
+    $('error').textContent = text
+  }
+
+  function setNotice(text) {
+    $('error').textContent = ''
+    $('notice').textContent = text
+    setTimeout(() => { if ($('notice').textContent === text) $('notice').textContent = '' }, 2000)
+  }
 
   async function call(params) {
-    pw = $('password').value
-    const body = new URLSearchParams({ password: pw, ...params })
+    const body = new URLSearchParams({ password: $('password').value, ...params })
     return (await fetch('/admin', { method: 'POST', body })).json()
   }
 
+  // User eke settings save karanawa (seen / anti-delete)
+  async function save(number, key, value) {
+    setError('')
+    try {
+      const data = await call({ set: number, key, value })
+      if (data.error) setError(data.error)
+      else setNotice('✅ Save una')
+    } catch {
+      setError('Save karanna bari una')
+    }
+  }
+
   async function load(remove) {
-    $('error').textContent = ''
+    setError('')
+    $('notice').textContent = ''
     $('log').style.display = 'none'
     try {
       const data = await call(remove ? { remove } : {})
-      if (data.error) {
-        $('error').textContent = data.error
-        return
-      }
+      if (data.error) return setError(data.error)
+
       $('count').textContent = 'Users ' + data.users.length + ' (limit ' + data.max + ')'
       $('list').replaceChildren(...data.users.map(u => {
+        const wrap = document.createElement('div')
+        wrap.className = 'user'
+
+        // Row: avatar + number + buttons
         const row = document.createElement('div')
-        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px'
+        row.className = 'user-row'
+
         const name = document.createElement('span')
-        name.style.cssText = 'display:flex;align-items:center;gap:8px'
+        name.className = 'user-name'
         const avatar = document.createElement('div')
-        avatar.style.cssText = 'width:28px;height:28px;border-radius:50%;background:var(--soft);flex:none;overflow:hidden;display:grid;place-items:center;font-size:13px'
+        avatar.className = 'avatar'
         if (u.photo) {
           const img = document.createElement('img')
           img.src = u.photo
-          img.style.cssText = 'width:100%;height:100%;object-fit:cover'
           avatar.appendChild(img)
         } else {
           avatar.textContent = '👤'
         }
         const label = document.createElement('span')
-        label.textContent = (u.connected ? '🟢 +' : '🔴 +') + u.number + (u.name ? ' \u2022 ' + u.name : '')
+        label.textContent = (u.connected ? '🟢 +' : '🔴 +') + u.number + (u.name ? ' • ' + u.name : '')
         name.append(avatar, label)
-        const view = document.createElement('button')
-        view.textContent = '👁️ Msg'
-        view.className = 'ghost'
-        view.style.cssText = 'width:auto;padding:8px 14px'
-        view.onclick = () => viewLog(u.number)
-        const button = document.createElement('button')
-        button.textContent = 'Remove'
-        button.className = 'ghost'
-        button.style.cssText = 'width:auto;padding:8px 14px'
-        button.onclick = () => confirm('+' + u.number + ' ain karanawada?') && load(u.number)
-        row.append(name, view, button)
-        return row
+
+        const actions = document.createElement('div')
+        actions.className = 'user-actions'
+        const viewBtn = document.createElement('button')
+        viewBtn.textContent = '👁️ Msg'
+        viewBtn.className = 'ghost small-btn'
+        viewBtn.onclick = () => viewLog(u.number)
+        const removeBtn = document.createElement('button')
+        removeBtn.textContent = 'Remove'
+        removeBtn.className = 'ghost small-btn'
+        removeBtn.onclick = () => {
+          if (confirm('+' + u.number + ' ain karanawada?')) load(u.number)
+        }
+        actions.append(viewBtn, removeBtn)
+        row.append(name, actions)
+
+        // Settings: Auto seen + Anti-delete
+        const settings = document.createElement('div')
+        settings.className = 'settings'
+
+        const seenLabel = document.createElement('label')
+        seenLabel.className = 'check'
+        const seenBox = document.createElement('input')
+        seenBox.type = 'checkbox'
+        seenBox.checked = !!u.settings?.seen
+        seenBox.onchange = () => save(u.number, 'seen', seenBox.checked ? 'on' : 'off')
+        seenLabel.append(seenBox, ' Auto seen')
+
+        const deleteSelect = document.createElement('select')
+        deleteSelect.append(
+          new Option('Anti-delete: OFF', 'off'),
+          new Option('Owner ta yawanna', 'owner'),
+          new Option('Same chat ekatama', 'chat')
+        )
+        deleteSelect.value = u.settings?.antiDelete || 'off'
+        deleteSelect.onchange = () => save(u.number, 'antiDelete', deleteSelect.value)
+
+        settings.append(seenLabel, deleteSelect)
+        wrap.append(row, settings)
+        return wrap
       }))
     } catch {
-      $('error').textContent = 'Server ekata connect wenna bari una'
+      setError('Server ekata connect wenna bari una')
     }
   }
 
   async function viewLog(number) {
-    $('error').textContent = ''
+    setError('')
     try {
       const data = await call({ view: number })
-      if (data.error) {
-        $('error').textContent = data.error
-        return
-      }
+      if (data.error) return setError(data.error)
+
       $('logTitle').textContent = '+' + number + ' messages (log vuna 50 witharak)'
       $('logList').replaceChildren(...(data.log.length
         ? data.log.map(m => {
             const row = document.createElement('div')
-            row.style.cssText = 'padding:8px 0;border-bottom:1px solid #e3eeea'
-            const time = new Date(m.time).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' })
-            row.innerHTML = '<div style="font-size:12px;color:#5b776b">' + m.from + ' \u2022 ' + time + '</div><div></div>'
-            row.lastChild.textContent = m.text
+            row.className = 'msg'
+            const meta = document.createElement('div')
+            meta.className = 'msg-meta'
+            meta.textContent = m.from + ' • ' + new Date(m.time).toLocaleString('en-GB', { timeZone: 'Asia/Colombo' })
+            const text = document.createElement('div')
+            text.className = 'msg-text'
+            text.textContent = m.text
+            row.append(meta, text)
             return row
           })
-        : [Object.assign(document.createElement('div'), { textContent: 'Message naha', style: 'color:#5b776b' })]))
+        : [Object.assign(document.createElement('div'), { textContent: 'Message naha', className: 'empty' })]))
+
       $('log').style.display = 'block'
       $('log').scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     } catch {
-      $('error').textContent = 'Server ekata connect wenna bari una'
+      setError('Server ekata connect wenna bari una')
     }
   }
 
@@ -210,7 +273,9 @@
     load()
   })
 </script>
+
 <script>
+  // Password eye toggle
   document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
     const input = b.previousElementSibling
     const show = input.type === 'password'
@@ -218,8 +283,12 @@
     b.textContent = show ? '🙈' : '👁️'
     b.setAttribute('aria-label', show ? 'Hide password' : 'Show password')
   })
+
+  // Theme picker
   const bar = document.getElementById('themes')
-  const mark = () => bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === (document.documentElement.dataset.theme || 'green')))
+  const mark = () => bar.querySelectorAll('button').forEach(b =>
+    b.setAttribute('aria-pressed', b.dataset.set === (document.documentElement.dataset.theme || 'green'))
+  )
   document.getElementById('palette').onclick = () => { bar.hidden = !bar.hidden }
   bar.querySelectorAll('button').forEach(b => b.onclick = () => {
     document.documentElement.dataset.theme = b.dataset.set
