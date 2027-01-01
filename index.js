@@ -1,13 +1,3 @@
-Meka full `index.js` eka. Kalin dunna hama wenasakamma ekatu karala thiyenawa:
-
-- Auto seen, Status view, Anti-delete
-- Hama statuses walatama react (emoji eka oyata kamathi widihata)
-- `.privacy`, `.statusview`, `.statusreact` commands
-- Admin panel eke settings, `notifyUser` ekka
-
-Mama eka run karala test karala naha.
-
-```js
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
 import { readdir, readFile, writeFile, mkdir, mkdtemp, rename, rm, stat } from 'node:fs/promises'
@@ -873,30 +863,3 @@ http.createServer((req, res) => {
 }).listen(PORT, () => console.log(`Web site: http://localhost:${PORT}`))
 
 await loadSessions()
-```
-
-## Me file eke thiyena dewal
-
-| Feature | Command / Thana |
-|---|---|
-| Auto seen (chat messages) | Admin panel checkbox, `.privacy seen off` |
-| Anti-delete | Admin panel dropdown, `.privacy antidelete off` |
-| Status view | `.statusview on / off`, menu popup |
-| Status react (hama statuses) | `.statusreact on / off / <emoji> / reset`, menu popup |
-| Settings save | `auth/<number>/settings.json`, restart unath thiyenawa |
-| Owner settings wenas kaloth user ta danweema | `notifyUser()` |
-
-## Wenas karapu deval
-
-- `makeWASocket` eke logger eka dan `silent` use karanawa, pino inline nemei.
-- `.privacy` reply eke Status view tattuwath penenawa.
-- `REACTIONS` ekata `.privacy` (🔒) ekathu kara.
-- Menu popup eke Status section eke rows 4k thiyenawa, eka Commands 6 ekka 10 (WhatsApp limit eka) wenawa. Thawa row ekak ekathu karanna epa.
-
-## Start karanna kalin balanna
-
-- `admin.html` saha `index.html` files `index.js` ekama folder eke thiyenna one (`readFileSync` eken ewa load wenawa).
-- Bot eka restart karanna. Kalin thibba users walata `settings.json` naththam default settings wadinawa (Auto seen ON, Status view ON, Status react ON, Anti-delete OFF).
-- Env `AUTO_STATUS_REACT=false` thibboth aluth users walata status react default OFF wenawa.
-
-Error ekak awoth terminal eke log eka mata yawanna, mama balala hadala denna.
