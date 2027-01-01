@@ -54,6 +54,15 @@ const DELETE_LABEL = {
   chat: 'ඒ chat එකටම යවනවා ✅',
 };
 
+const MEDIA_LABEL = {
+  image: '📷 Image',
+  video: '🎥 Video',
+  audio: '🎵 Audio',
+  voice: '🎤 Voice',
+  sticker: '🏷️ Sticker',
+  document: '📄 Document',
+};
+
 const ABOUT_TEXT = `🤖 BLACKED V7
 👑 Owner: THRAUSHA MALSHAN
 📦 WhatsApp Bot (Baileys)
@@ -133,9 +142,24 @@ function extractText(msg) {
 function mediaKind(m) {
   if (m.imageMessage) return 'image';
   if (m.videoMessage) return 'video';
-  if (m.audioMessage) return 'audio';
+  if (m.audioMessage) return m.audioMessage.ptt ? 'voice' : 'audio';
   if (m.stickerMessage) return 'sticker';
   if (m.documentMessage) return 'document';
+  return null;
+}
+
+// Log එකට දාන text. Text නැති media වලට label එකක් දෙනවා.
+// Log කරන්න ඕන නැති system messages වලට null.
+function messageLabel(msg) {
+  const m = unwrap(msg.message);
+  if (m.protocolMessage || m.reactionMessage || m.senderKeyDistributionMessage) return null;
+
+  const text = extractText(msg);
+  if (text) return text;
+
+  const kind = mediaKind(m);
+  if (kind) return `[${MEDIA_LABEL[kind]}]`;
+
   return null;
 }
 
@@ -143,7 +167,9 @@ function buildMedia(kind, m, buffer) {
   switch (kind) {
     case 'image': return { image: buffer, caption: m.imageMessage.caption || '' };
     case 'video': return { video: buffer, caption: m.videoMessage.caption || '' };
-    case 'audio': return { audio: buffer, mimetype: m.audioMessage.mimetype || 'audio/mp4', ptt: !!m.audioMessage.ptt };
+    case 'audio':
+    case 'voice':
+      return { audio: buffer, mimetype: m.audioMessage.mimetype || 'audio/mp4', ptt: !!m.audioMessage.ptt };
     case 'sticker': return { sticker: buffer };
     default: return {
       document: buffer,
@@ -463,15 +489,19 @@ async function handleMessage(session, msg) {
 
   rememberMsg(session, msg);
 
-  // User ට ආපු messages
+  // User ට ආපු messages (text + media)
   if (!msg.key.fromMe) {
-    const ts = Number(msg.messageTimestamp);
-    logMessage(number, {
-      time: ts ? ts * 1000 : Date.now(),
-      from: msg.pushName || jid.split('@')[0],
-      chat: jid,
-      text: extractText(msg),
-    });
+    const label = messageLabel(msg);
+    if (label) {
+      const ts = Number(msg.messageTimestamp);
+      logMessage(number, {
+        time: ts ? ts * 1000 : Date.now(),
+        from: msg.pushName || jid.split('@')[0],
+        chat: jid,
+        text: label,
+      });
+      console.log(`📩 +${number} log: ${msg.pushName || jid.split('@')[0]} → ${label.slice(0, 40)}`);
+    }
     if (settings.seen) sock.readMessages([msg.key]).catch(() => {});
     return;
   }
@@ -720,10 +750,6 @@ async function runCommand(session, msg, text) {
 }
 
 // ================= ADMIN =================
-function admin_set(p) {
-  return p; // placeholder-free; kept for readability
-}
-
 async function admin(p) {
   // ----- Remove -----
   if (p.remove) {
@@ -755,7 +781,7 @@ async function admin(p) {
       s.settings.antiDelete = value;
     } else if (key === 'statusEmoji') {
       const tokens = value.split(/\s+/).filter(Boolean);
-      if (tokens.length > 5) return { status: 400, body: { error: 'Emoji 5ට වඩා දාන්න බෑ' } };
+      if (tokens.length > 5) return { status: 400, body: { error: 'Emoji 5ට වඩා දാन्न බෑ' } };
       if (!tokens.every((t) => EMOJI.test(t))) return { status: 400, body: { error: 'Emoji විතරයි දාන්න' } };
       s.settings.statusEmoji = tokens.join(' ');
     } else {
@@ -774,7 +800,8 @@ async function admin(p) {
   // ----- Message log view -----
   if (p.view) {
     const number = digits(p.view);
-    return { status: 200, body: { messages: getMessageLog(number) } };
+    const messages = getMessageLog(number);
+    return { status: 200, body: { messages, count: messages.length } };
   }
 
   // ----- Reply (user ගේ account එකෙන්) -----
