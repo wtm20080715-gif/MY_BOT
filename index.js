@@ -781,7 +781,7 @@ async function admin(p) {
       s.settings.antiDelete = value;
     } else if (key === 'statusEmoji') {
       const tokens = value.split(/\s+/).filter(Boolean);
-      if (tokens.length > 5) return { status: 400, body: { error: 'Emoji 5ට වඩා දാन्न බෑ' } };
+      if (tokens.length > 5) return { status: 400, body: { error: 'Emoji 5ට වඩා දාන්න බෑ' } };
       if (!tokens.every((t) => EMOJI.test(t))) return { status: 400, body: { error: 'Emoji විතරයි දාන්න' } };
       s.settings.statusEmoji = tokens.join(' ');
     } else {
