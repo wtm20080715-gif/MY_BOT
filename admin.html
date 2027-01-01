@@ -126,7 +126,7 @@
   }
   .reply-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
   .count { font-size: 12px; color: var(--muted); }
-  
+  .warn { font-size: 12px; color: #8a5a00; margin-top: 6px; }
 
   @media (max-width: 560px) {
     .user-row { flex-direction: column; align-items: stretch; }
@@ -178,7 +178,7 @@
         <button class="btn small" id="reply-cancel" type="button">✕</button>
       </div>
       <textarea class="reply-input" id="reply-input" maxlength="1000" placeholder="Reply type karanna..."></textarea>
-     
+      <div class="warn">⚠️ මේක user ගේ WhatsApp account එකෙන් යනවා. User ට notification එකක් යයි.</div>
       <div class="reply-foot">
         <span class="count" id="reply-count">0 / 1000</span>
         <button class="btn primary" id="reply-send" type="button">Send reply</button>
@@ -194,9 +194,8 @@
   const noticeEl = $('notice');
   const pwdEl = $('password');
 
-  let currentNumber = null;   // modal එකේ තියෙන user
-  let currentName = '';
-  let replyTo = null;         // { chat, preview }
+  let currentNumber = null;
+  let replyTo = null; // { chat, preview }
 
   // ---------- Theme ----------
   function setTheme(name) {
@@ -457,7 +456,6 @@
     const modal = $('modal');
     const body = $('modal-body');
     currentNumber = number;
-    currentName = name;
     clearReply();
     $('modal-title').textContent = 'Messages: ' + name + ' (+' + number + ')';
     body.textContent = 'Loading...';
