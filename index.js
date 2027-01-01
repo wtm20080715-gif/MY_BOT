@@ -17,6 +17,7 @@ import makeWASocket, {
 } from '@whiskeysockets/baileys'
 import * as baileys from '@whiskeysockets/baileys'
 import pino from 'pino'
+
 const PORT = process.env.PORT || 3000
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || ''
 const INVITE_CODE = process.env.INVITE_CODE || ''
@@ -34,13 +35,48 @@ if (ADMIN_PASSWORD.length < 8 || INVITE_CODE.length < 6 || !OWNER) {
   process.exit(1)
 }
 const sessions = new Map() // number -> session
+
+// ---------- Message log (admin panel එකට) ----------
 const LOG_LIMIT = 50
-function logMessage(session, from, text) {
+const MEDIA = {
+  imageMessage: 'image',
+  videoMessage: 'video',
+  audioMessage: 'audio',
+  documentMessage: 'document',
+  stickerMessage: 'sticker'
+}
+const MEDIA_LABEL = {
+  image: '📷 Image',
+  video: '🎥 Video',
+  audio: '🎵 Audio',
+  document: '📄 Document',
+  sticker: '🏷️ Sticker'
+}
+// Text නැති media වලටත් label එකක් දෙනවා. System messages null.
+function messageLabel(msg) {
+  const m = normalizeMessageContent(msg.message) || {}
+  if (m.protocolMessage || m.reactionMessage || m.senderKeyDistributionMessage) return null
+  const text = (
+    m.conversation ||
+    m.extendedTextMessage?.text ||
+    m.imageMessage?.caption ||
+    m.videoMessage?.caption ||
+    m.documentMessage?.caption ||
+    ''
+  ).trim()
+  if (text) return text
+  const kind = MEDIA[getContentType(m)]
+  if (kind) return '[' + (MEDIA_LABEL[kind] || kind) + ']'
+  return null
+}
+function logMessage(number, session, from, text, chat) {
   if (!text) return
   session.log ??= []
-  session.log.push({ from, text, time: Date.now() })
+  session.log.push({ from, text, time: Date.now(), chat: chat || null })
   if (session.log.length > LOG_LIMIT) session.log.shift()
+  console.log('📩 +' + number + ' log: ' + from + ' → ' + String(text).slice(0, 40))
 }
+
 const MAX_SECONDS = 600 // download කරන video/ගීතයේ උපරිම දිග (මිනිත්තු 10)
 const MAX_MB = 60 // උපරිම file size
 const MAX_DOWNLOADS = 2 // එකවර කරන downloads ගණන
@@ -48,6 +84,22 @@ const YTDLP = process.env.YTDLP_PATH || 'yt-dlp'
 const execFileAsync = promisify(execFile)
 let downloads = 0
 const dirOf = number => AUTH_DIR + '/' + number
+
+// yt-dlp අලුත් version එකේ YouTube JS challenge එකට --js-runtimes ඕනේ.
+// පරණ version එකේ ඒ flag එක නැත්නම් ඒක නැතුවම ආයෙ try කරනවා.
+async function runYtDlp(args) {
+  const opts = { timeout: 180000, maxBuffer: 10 * 1024 * 1024 }
+  try {
+    return await execFileAsync(YTDLP, ['--js-runtimes', 'node', ...args], opts)
+  } catch (err) {
+    const detail = String(err.stderr || err.message || '')
+    if (/unrecognized arguments|no such option|js-runtimes|js runtime|javascript runtime/i.test(detail)) {
+      return execFileAsync(YTDLP, args, opts)
+    }
+    throw err
+  }
+}
+
 // ---------- Popup menu ----------
 // Status commands (.statusreact / .statusview) තියෙන්නේ Tool (.dl) එක ඇතුළේ විතරයි
 const menu = {
@@ -71,8 +123,8 @@ const menu = {
     ]
   }
 }
-// ---------- Downloader (.yt / .ytdl / .fb / .play) ----------
-const YT_HOST = /^((www|m|music)\.)?youtube\.com$|^youtu\.be$|^youtube-nocookie\.com$/
+// ---------- Downloader (.yt / .fb / .play / .ytdl) ----------
+const YT_HOST = /^((www|m|music)\.)?youtube\.com$|^youtu\.be$/
 const FB_HOST = /^((www|m|web)\.)?facebook\.com$|^fb\.watch$/
 function isLink(value, host) {
   try {
@@ -91,30 +143,9 @@ const USAGE = {
   '.fb': '.fb <facebook video link>',
   '.play': '.play <ගීතයේ නම හෝ youtube link>'
 }
-// Download වුණු file එක media.mp4 කියලා හිතන්නේ නැතුව folder එකෙන් හොයනවා
-async function findDownloadedFile(dir) {
-  const files = await readdir(dir).catch(() => [])
-  let best = null
-  let bestSize = -1
-  for (const name of files) {
-    if (!name.startsWith('media.') || name.endsWith('.part') || name.endsWith('.ytdl')) continue
-    const full = join(dir, name)
-    const info = await stat(full).catch(() => null)
-    if (info?.isFile() && info.size > bestSize) {
-      best = full
-      bestSize = info.size
-    }
-  }
-  return best
-}
-async function cleanDirFiles(dir) {
-  const files = await readdir(dir).catch(() => [])
-  for (const name of files) await rm(join(dir, name), { force: true }).catch(() => {})
-}
 async function downloadCommand(sock, chat, msg, command, query) {
   if (!query) throw new Error('මෙහෙම දාන්න: ' + USAGE[command])
-  // Link එකක් නම් පළවෙනි කොටස විතරක් ගන්නවා
-  let target = command === '.play' ? query : query.trim().split(/\s+/)[0]
+  let target = query
   if (command === '.play') {
     if (!isLink(query, YT_HOST)) target = 'ytsearch1:' + query
   } else if (!isLink(query, command === '.fb' ? FB_HOST : YT_HOST)) {
@@ -125,68 +156,57 @@ async function downloadCommand(sock, chat, msg, command, query) {
   let dir
   try {
     dir = await mkdtemp(join(tmpdir(), 'dl-'))
+    // .play සහ .ytdl audio විතරයි, .yt / .fb video
     const audio = command === '.play' || command === '.ytdl'
-    const isYouTube = command !== '.fb'
-    const baseArgs = [
-      '--no-playlist',
-      '--no-warnings',
-      '--force-ipv4',
-      '--socket-timeout', '30',
-      '--retries', '3',
-      '--extractor-retries', '3',
-      '--match-filters', '!is_live & duration<=?' + MAX_SECONDS,
-      '--max-filesize', MAX_MB + 'M',
-      '-o', join(dir, 'media.%(ext)s'),
-      '--no-simulate',
-      '--print', 'after_move:title'
-    ]
-    if (isYouTube) {
-      baseArgs.push('--js-runtimes', 'node', '--extractor-args', 'youtube:player_client=android,web')
-    }
-    // 1වෙනි format එක fail වුණොත් ඊළඟ එක try කරනවා.
-    // Video: මුලින්ම merge කරන quality එක, ඊළඟට ffmpeg ඕන නැති single file එක (18/22).
-    // Audio: මුලින්ම m4a එක කෙලින්ම, ඊළඟට ffmpeg තියෙනවා නම් extract කරන එක.
-    const attempts = audio
-      ? [
-          ['-f', 'ba[ext=m4a]/ba[acodec^=mp4a]/ba/b'],
-          ['-f', 'ba/b', '-x', '--audio-format', 'm4a']
-        ]
+    const format = audio
+      ? ['-f', 'ba[ext=m4a]/ba/b', '-x', '--audio-format', 'm4a']
       : [
-          ['-f', 'bv*[ext=mp4][height<=720]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720]', '-S', 'vcodec:h264,res:720,acodec:aac', '--merge-output-format', 'mp4'],
-          ['-f', '22/18/b[ext=mp4][height<=720]/b[height<=720]/b']
+          '-f', 'bv*[ext=mp4][height<=720]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b',
+          '-S', 'vcodec:h264,res:720,acodec:aac',
+          '--merge-output-format', 'mp4',
+          '--remux-video', 'mp4'
         ]
-    let stdout = ''
-    let lastError = ''
-    let file = null
-    for (const formatArgs of attempts) {
-      await cleanDirFiles(dir)
-      try {
-        ;({ stdout } = await execFileAsync(YTDLP, [...baseArgs, ...formatArgs, '--', target], { timeout: 300000, maxBuffer: 10 * 1024 * 1024 }))
-      } catch (err) {
-        if (err.code === 'ENOENT') throw new Error('Server එකේ yt-dlp install කරලා නෑ')
-        lastError = String(err.stderr || err.message || '')
-        console.error('yt-dlp error:', lastError)
-        file = await findDownloadedFile(dir)
-        if (file) break
-        continue
-      }
-      file = await findDownloadedFile(dir)
-      if (file) break
+    let stdout
+    try {
+      ;({ stdout } = await runYtDlp([
+        '--no-playlist',
+        '--no-warnings',
+        '--no-part',
+        '--match-filters', '!is_live & duration<=?' + MAX_SECONDS,
+        ...format,
+        '-o', join(dir, 'media.%(ext)s'),
+        '--no-simulate',
+        '--print', 'after_move:title',
+        '--', target
+      ]))
+    } catch (err) {
+      console.error('yt-dlp error:', err.stderr || err.message)
+      if (err.code === 'ENOENT') throw new Error('Server එකේ yt-dlp install කරලා නෑ')
+      throw new Error('Download කරන්න බැරි වුණා. Link එක public ද, නැත්නම් yt-dlp update එක බලන්න.')
     }
-    if (!file) {
-      if (/Sign in to confirm|not a bot/i.test(lastError)) throw new Error('YouTube එක server එක block කරලා (bot check). ටික වෙලාවකින් ආයෙ try කරන්න.')
-      if (/Video unavailable|Private video/i.test(lastError)) throw new Error('Video එක unavailable / private.')
-      if (/does not pass filter/i.test(lastError)) throw new Error('Video එක දිග වැඩියි (උපරිමය විනාඩි ' + (MAX_SECONDS / 60) + ')')
-      throw new Error('Video එක ගන්න බැරි වුණා. දිග/size එක වැඩි වෙන්න පුළුවන් (මිනිත්තු 10, ' + MAX_MB + 'MB)')
-    }
-    const info = await stat(file).catch(() => null)
-    if (!info || info.size === 0) throw new Error('Video එක ගන්න බැරි වුණා')
+
+    // media.mp4 කියලා hard-code කරන්නේ නෑ: හැදුණු file එකම හොයාගන්නවා
+    const files = (await readdir(dir))
+      .filter(f => /^media\.[^.]+$/.test(f) && !/\.(part|ytdl)$/.test(f))
+      .sort((a, b) => {
+        const score = x => (x.endsWith('.mp4') || x.endsWith('.m4a') ? 0 : 1)
+        return score(a) - score(b)
+      })
+    const picked = files[0]
+    if (!picked) throw new Error('Video එක ගන්න බැරි වුණා. දිග/size එක වැඩි වෙන්න පුළුවන් (මිනිත්තු 10, ' + MAX_MB + 'MB)')
+
+    const file = join(dir, picked)
+    const info = await stat(file)
     if (info.size > MAX_MB * 1024 * 1024) throw new Error('File එක ලොකු වැඩියි (' + MAX_MB + 'MB)')
-    const title = (stdout.trim().split('\n').pop() || 'download').trim().slice(0, 900)
+
+    const title = String(stdout || '').trim().split('\n').pop() || 'download'
+    const ext = picked.split('.').pop().toLowerCase()
+    const mime = audio ? 'audio/mp4' : (ext === 'mkv' || ext === 'webm' ? 'video/' + ext : 'video/mp4')
+    // local path එක { url } විදිහට නෙවෙයි, Buffer එකක් විදිහට යවනවා
     const buffer = await readFile(file)
     await sock.sendMessage(chat, audio
       ? { audio: buffer, mimetype: 'audio/mp4', fileName: cleanName(title) + '.m4a' }
-      : { video: buffer, mimetype: 'video/mp4', caption: title, fileName: cleanName(title) + '.mp4' }, { quoted: msg })
+      : { video: buffer, mimetype: mime, caption: title }, { quoted: msg })
   } finally {
     downloads--
     if (dir) await rm(dir, { recursive: true, force: true })
@@ -198,6 +218,7 @@ const downloadHelp = [
   '│',
   '│ 🎵 *ගීතයක්*',
   '│ .play <ගීතයේ නම>',
+  '│ .ytdl <youtube link> (audio විතරයි)',
   '│',
   '│ ▶️ *YouTube video*',
   '│ .yt <url>',
@@ -242,15 +263,14 @@ const onOff = v => (v ? 'ON ✅' : 'OFF ⛔')
 const REVOKE = 0 // proto ProtocolMessage.Type.REVOKE (delete කරපු message)
 const CACHE_LIMIT = 500
 const silent = pino({ level: 'silent' })
-const MEDIA = {
-  imageMessage: 'image',
-  videoMessage: 'video',
-  audioMessage: 'audio',
-  documentMessage: 'document',
-  stickerMessage: 'sticker'
-}
 const cfg = session => (session.settings ??= { ...DEFAULT_SETTINGS })
 const describe = s => '👁️ Auto seen: ' + onOff(s.seen) + '\n🗑️ Anti-delete: ' + DELETE_LABEL[s.antiDelete]
+const describeAll = s => [
+  '👁️ Auto seen: ' + onOff(s.seen),
+  '👀 Status view: ' + onOff(s.statusSeen),
+  '❤️ Status react: ' + onOff(s.statusReact) + (s.statusEmoji ? ' (' + s.statusEmoji + ')' : ' (random)'),
+  '🗑️ Anti-delete: ' + DELETE_LABEL[s.antiDelete]
+].join('\n')
 async function loadSettings(number) {
   try {
     const saved = JSON.parse(await readFile(dirOf(number) + '/settings.json', 'utf8'))
@@ -499,7 +519,11 @@ async function handle(number, sock, msg) {
   const text = raw.toLowerCase()
   const own = msg.key.fromMe
   const session = sessions.get(number)
-  if (session && raw) logMessage(session, own ? 'ඔයාම' : (msg.pushName || 'කවුරුහරි'), raw)
+  // >>> FIX: text + media + chat JID log එකට <<<
+  if (session) {
+    const label = raw || messageLabel(msg)
+    if (label) logMessage(number, session, own ? 'ඔයාම' : (msg.pushName || 'කවුරුහරි'), label, chat)
+  }
   const reply = t => sock.sendMessage(chat, { text: t }, { quoted: msg })
   // Command එකට ගැලපෙන reaction එක (.stop / .users අයිතිකාරයාට විතරයි)
   const word = text.split(/\s+/)[0]
@@ -762,29 +786,67 @@ async function admin(form, res) {
   if (!adminOk(form.get('password') || '')) return json(res, 401, { error: 'Password එක වැරදියි' })
   const remove = form.get('remove')
   if (remove && sessions.has(remove)) await removeSession(remove)
-  // Settings update (seen / antiDelete) — වෙනස් වුණොත් user ට WhatsApp එකෙන් දැනුම් දෙනවා
+
+  // Settings update — admin.html එකේ තියෙන ඔක්කොම keys accept කරනවා
   const set = form.get('set')
   if (set && sessions.has(set)) {
     const target = sessions.get(set)
     const key = form.get('key')
-    const value = form.get('value')
+    const value = String(form.get('value') || '').trim()
     const settings = cfg(target)
-    const before = describe(settings)
-    if (key === 'seen') settings.seen = value === 'on'
-    else if (key === 'antiDelete' && ['off', 'owner', 'chat'].includes(value)) settings.antiDelete = value
-    else return json(res, 400, { error: 'Setting එක වැරදියි' })
+    const before = describeAll(settings)
+    if (['seen', 'statusSeen', 'statusReact'].includes(key)) {
+      if (value !== 'on' && value !== 'off') return json(res, 400, { error: 'Value on/off විය යුතුයි' })
+      settings[key] = value === 'on'
+    } else if (key === 'antiDelete' && ['off', 'owner', 'chat'].includes(value)) {
+      settings.antiDelete = value
+    } else if (key === 'statusEmoji') {
+      const tokens = value.split(/\s+/).filter(Boolean)
+      if (tokens.length > 5) return json(res, 400, { error: 'Emoji 5ට වඩා දාන්න බෑ' })
+      if (!tokens.every(t => EMOJI.test(t))) return json(res, 400, { error: 'Emoji විතරයි දාන්න' })
+      settings.statusEmoji = tokens.join(' ')
+    } else return json(res, 400, { error: 'Setting එක වැරදියි' })
     await saveSettings(set, settings)
-    if (describe(settings) !== before) {
-      notifyUser(set, '🔔 *Owner ඔයාගේ settings වෙනස් කළා*\n' + describe(settings) + '\n\nවෙනස් කරන්න: .privacy')
+    if (describeAll(settings) !== before) {
+      notifyUser(set, '🔔 *Owner ඔයාගේ settings වෙනස් කළා*\n' + describeAll(settings) + '\n\nවෙනස් කරන්න: .privacy')
     }
     return json(res, 200, { ok: true })
   }
+
+  // >>> FIX: admin.html `messages` කියලා බලනවා, `log` විතරක් නෙවෙයි <<<
   const view = form.get('view')
   if (view) {
     const session = sessions.get(view)
     if (!session) return json(res, 404, { error: 'Number එක හොයාගන්න බැහැ' })
-    return json(res, 200, { number: view, log: session.log || [] })
+    const log = session.log || []
+    return json(res, 200, {
+      number: view,
+      log,
+      messages: log.slice().reverse(),
+      count: log.length
+    })
   }
+
+  // Reply (user ගේ account එකෙන්) — admin.html Reply button එකට
+  const replyTo = form.get('reply')
+  if (replyTo) {
+    const number = toNumber(replyTo)
+    const to = String(form.get('to') || '').trim()
+    const text = String(form.get('text') || '').trim()
+    if (!/@(s\.whatsapp\.net|g\.us)$/.test(to)) return json(res, 400, { error: 'Chat ID එක වැරදියි' })
+    if (!text) return json(res, 400, { error: 'Reply හිස් වෙන්න බෑ' })
+    if (text.length > 1000) return json(res, 400, { error: 'Reply 1000 characters ට වඩා වැඩි' })
+    const s = sessions.get(number)
+    if (!s?.connected) return json(res, 400, { error: 'User connected නැහැ' })
+    try {
+      await s.sock.sendMessage(to, { text })
+    } catch (err) {
+      return json(res, 500, { error: 'Send වුණේ නැහැ: ' + err.message })
+    }
+    notifyUser(number, '🔔 Owner ඔයාගේ account එකෙන් reply එකක් යැව්වා.')
+    return json(res, 200, { ok: true })
+  }
+
   json(res, 200, {
     max: MAX_USERS,
     users: [...sessions].map(([number, s]) => ({
