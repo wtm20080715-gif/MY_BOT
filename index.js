@@ -631,7 +631,7 @@ async function stickerReact(sock, chat, msg) {
 }
 // ---------- Command reactions ----------
 const REACTIONS = {
-  '.menu': '📋',
+  '.menu': '',
   '.ping': '🏓',
   '.time': '🕒',
   '.about': 'ℹ️',
